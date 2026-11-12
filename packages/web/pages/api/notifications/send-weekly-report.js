@@ -17,7 +17,7 @@ const supabase = createClient(
 // Função para enviar mensagem WhatsApp
 async function sendWhatsAppMessage(phone, message) {
   try {
-    const response = await fetch(`https://graph.facebook.com/v18.0/${process.env.PHONE_ID}/messages`, {
+    const response = await fetch(`https://graph.facebook.com/v21.0/${process.env.PHONE_ID}/messages`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.WHATSAPP_TOKEN}`,

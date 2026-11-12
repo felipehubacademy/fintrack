@@ -3,7 +3,7 @@ import axios from 'axios';
 import { requireCronSecret } from '../../../lib/apiAuth.js';
 import { getBrazilTodayString } from '../../../lib/dateUtils';
 
-const WHATSAPP_API_URL = 'https://graph.facebook.com/v18.0';
+const WHATSAPP_API_URL = 'https://graph.facebook.com/v21.0';
 
 /**
  * Enviar mensagem WhatsApp usando a API oficial da Meta

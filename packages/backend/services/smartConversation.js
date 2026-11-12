@@ -12,7 +12,7 @@ const supabase = createClient(
   process.env.SUPABASE_KEY
 );
 
-const WHATSAPP_API_URL = 'https://graph.facebook.com/v18.0';
+const WHATSAPP_API_URL = 'https://graph.facebook.com/v21.0';
 
 /**
  * Conversa inteligente para MeuAzulão

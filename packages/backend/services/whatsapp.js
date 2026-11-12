@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const WHATSAPP_API_URL = `https://graph.facebook.com/${process.env.WHATSAPP_GRAPH_VERSION || 'v21.0'}`;
+const WHATSAPP_API_URL = 'https://graph.facebook.com/v21.0';
 
 /**
  * Enviar mensagem de texto via WhatsApp
@@ -19,7 +19,7 @@ export async function sendTextMessage(phoneNumberId, to, message) {
       },
       {
         headers: {
-          'Authorization': `Bearer ${process.env.WHATSAPP_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN}`,
+          'Authorization': `Bearer ${process.env.WHATSAPP_TOKEN}`,
           'Content-Type': 'application/json'
         }
       }
@@ -43,8 +43,8 @@ export async function sendTextMessage(phoneNumberId, to, message) {
  * @returns {Promise<boolean>} - true se enviado com sucesso, false caso contrário
  */
 export async function sendBillReminderTemplate(to, userName, billsCount, dueDate, billsList, totalAmount) {
-  const phoneId = process.env.PHONE_ID || process.env.WHATSAPP_PHONE_ID;
-  const token = process.env.WHATSAPP_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN;
+  const phoneId = process.env.PHONE_ID;
+  const token = process.env.WHATSAPP_TOKEN;
 
   if (!phoneId || !token) {
     console.error('❌ Credenciais WhatsApp não configuradas');

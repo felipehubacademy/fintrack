@@ -5,7 +5,7 @@ import { supabaseAdmin as supabase } from '../../lib/supabaseAdmin.js';
 async function sendWelcomeMessage(phone, userName) {
   const phoneId = process.env.PHONE_ID;
   const token = process.env.WHATSAPP_TOKEN;
-  const WHATSAPP_API_URL = `https://graph.facebook.com/v18.0/${phoneId}/messages`;
+  const WHATSAPP_API_URL = `https://graph.facebook.com/v21.0/${phoneId}/messages`;
 
   const firstName = userName?.split(' ')[0] || 'amigo(a)';
 

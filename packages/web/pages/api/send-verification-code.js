@@ -3,7 +3,7 @@ import { randomBytes, randomInt } from 'crypto';
 import { requireUser, rateLimit, isValidPhone } from '../../lib/apiAuth.js';
 import { supabaseAdmin as supabase } from '../../lib/supabaseAdmin.js';
 
-const WHATSAPP_API_URL = 'https://graph.facebook.com/v18.0';
+const WHATSAPP_API_URL = 'https://graph.facebook.com/v21.0';
 
 // Função para enviar WhatsApp com template
 async function sendWhatsAppVerificationCode(to, code, userName) {
