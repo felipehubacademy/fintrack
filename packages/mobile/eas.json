@@ -52,10 +52,11 @@
     "production": {
       "ios": {
         "appleId": "felipe.xavier1987@gmail.com",
-        "ascAppId": "FILL_ME_APP_STORE_CONNECT_APPLE_ID",
-        "appleTeamId": "FILL_ME_APPLE_TEAM_ID"
+        "ascAppId": "6833146504",
+        "appleTeamId": "S3BGJ3648D"
       },
       "android": {
+        "serviceAccountKeyPath": "/Users/felipexavier/.secrets/meuazulao-play-sa.json",
         "track": "internal",
         "releaseStatus": "draft"
       }
