@@ -26,7 +26,7 @@ export async function route(input, ctx, deps) {
   if (input.buttonId) {
     const [kind, value] = String(input.buttonId).split(':');
     if (kind === 'cat' && EXPENSE_KEYS.includes(value)) {
-      return { type: 'correction', correction: { categoryKey: value }, target: ctx.replyTarget || recentConfirmation(state) };
+      return { type: 'correction', correction: { categoryKey: value }, target: ctx.replyTarget || recentConfirmation(state, ctx.now) };
     }
   }
   if (!text) return { type: 'not_understood' };
@@ -53,7 +53,7 @@ export async function route(input, ctx, deps) {
   }
 
   // 4. Corrections: replying to a confirmation, or right after one.
-  const target = ctx.replyTarget || recentConfirmation(state);
+  const target = ctx.replyTarget || recentConfirmation(state, ctx.now);
   if (target) {
     const correction = parseCorrection(text);
     if (correction && (ctx.replyTarget || !parseCommand(text))) return { type: 'correction', correction, target };

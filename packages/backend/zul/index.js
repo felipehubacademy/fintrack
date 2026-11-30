@@ -169,7 +169,7 @@ export function createZul(deps = {}) {
     let ctx = null;
     try {
       const user = await db.findUserByPhone(phone);
-      const state = await loadState(db, phone, user);
+      const state = await loadState(db, phone, user, now());
       if (user) state.user_id = user.id;
       ctx = {
         db, ai: getAi(), wa: getWa(), phone, state, user,

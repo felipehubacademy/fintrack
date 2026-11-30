@@ -32,14 +32,14 @@ export function defaultState(phone) {
   };
 }
 
-export async function loadState(db, phone, user = null) {
+export async function loadState(db, phone, user = null, now = new Date()) {
   const base = defaultState(phone);
   const row = await db.getConversation(phone);
   const state = row ? { ...base, ...row, isNew: false } : base;
   // The users row wins when the conversation has no explicit choice yet.
   if (!row?.language && normalizeLanguage(user?.language)) state.language = normalizeLanguage(user.language);
   if (!row?.currency && user?.currency) state.currency = user.currency;
-  if (state.pending?.at && Date.now() - new Date(state.pending.at).getTime() > PENDING_TTL_MS) state.pending = null;
+  if (state.pending?.at && now.getTime() - new Date(state.pending.at).getTime() > PENDING_TTL_MS) state.pending = null;
   state.timezone = timezoneFromPhone(phone);
   return state;
 }
@@ -59,8 +59,8 @@ export async function saveState(db, state) {
   });
 }
 
-export function recentConfirmation(state) {
+export function recentConfirmation(state, now = new Date()) {
   const c = state.last_confirmation;
   if (!c?.at) return null;
-  return Date.now() - new Date(c.at).getTime() <= LAST_CONFIRMATION_TTL_MS ? c : null;
+  return now.getTime() - new Date(c.at).getTime() <= LAST_CONFIRMATION_TTL_MS ? c : null;
 }
