@@ -100,12 +100,10 @@ export function Button({
 }
 
 function getTextColor(variant, disabled) {
+  if (variant === 'primary' || variant === 'danger') return colors.text.inverse;
   if (disabled) return colors.text.tertiary;
-  
+
   switch (variant) {
-    case 'primary':
-    case 'danger':
-      return colors.text.inverse;
     case 'outline':
     case 'ghost':
       return colors.brand.primary;
