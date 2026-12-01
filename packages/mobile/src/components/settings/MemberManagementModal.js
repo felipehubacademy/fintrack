@@ -67,7 +67,6 @@ export function MemberManagementModal({ visible, onClose, organization, orgUser 
       setMembers(usersData || []);
       setPendingInvites(invitesData || []);
     } catch (error) {
-      console.error('Erro ao buscar dados:', error);
       showToast(t('finances.settings.members.loadError'), 'error');
     } finally {
       setLoading(false);
@@ -98,7 +97,6 @@ export function MemberManagementModal({ visible, onClose, organization, orgUser 
       setShowInviteForm(false);
       await fetchData();
     } catch (error) {
-      console.error('Erro ao enviar convite:', error);
       showToast(t('finances.settings.members.inviteError', { message: error.message || t('finances.settings.profile.unknownError') }), 'error');
     } finally {
       setInviting(false);

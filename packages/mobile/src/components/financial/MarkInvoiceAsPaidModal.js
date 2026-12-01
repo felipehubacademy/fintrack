@@ -185,7 +185,6 @@ export default function MarkInvoiceAsPaidModal({
         setSelectedAccount('');
       }
     } catch (error) {
-      console.error('Erro ao carregar contas bancárias:', error);
       setFetchError(t('finances.form.accountsLoadError'));
     } finally {
       setLoadingAccounts(false);
@@ -243,18 +242,7 @@ export default function MarkInvoiceAsPaidModal({
     }
   };
 
-  console.log('[MarkInvoiceAsPaidModal] Render check:', { 
-    visible, 
-    hasInvoice: !!invoice, 
-    hasCard: !!card,
-    remainingAmount,
-    amountInput,
-    paymentMethod,
-    bankAccountsCount: bankAccounts.length
-  });
-  
   if (!visible || !invoice || !card) {
-    console.log('[MarkInvoiceAsPaidModal] Retornando null - condições não atendidas');
     return null;
   }
 
@@ -266,12 +254,6 @@ export default function MarkInvoiceAsPaidModal({
   const isPaymentMethodValid = paymentMethod === 'other' || (paymentMethod === 'bank_account' && !!selectedAccount);
   const canConfirm = isPaymentMethodValid && isAmountValid && !loadingAccounts && !isSubmitting;
   const remainingAfterPayment = Math.max(normalizedRemainingAmount - normalizedRawAmount, 0);
-
-  console.log('[MarkInvoiceAsPaidModal] Render:', { 
-    visible, 
-    hasInvoice: !!invoice, 
-    hasCard: !!card,
-  });
 
   if (!visible || !invoice || !card) {
     return null;

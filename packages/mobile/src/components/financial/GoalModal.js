@@ -117,7 +117,6 @@ export function GoalModal({ visible, onClose, onSave, editingGoal = null }) {
       await onSave(goalData);
       onClose();
     } catch (error) {
-      console.error('Erro ao salvar meta:', error);
       showToast(t('finances.goal.saveError'), 'error');
     } finally {
       setSaving(false);

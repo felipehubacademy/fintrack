@@ -9,7 +9,6 @@ const AsyncStorageAdapter = {
     try {
       return await AsyncStorage.getItem(key);
     } catch (error) {
-      console.error('Error getting item from AsyncStorage:', error);
       return null;
     }
   },
@@ -17,14 +16,12 @@ const AsyncStorageAdapter = {
     try {
       await AsyncStorage.setItem(key, value);
     } catch (error) {
-      console.error('Error setting item in AsyncStorage:', error);
     }
   },
   removeItem: async (key) => {
     try {
       await AsyncStorage.removeItem(key);
     } catch (error) {
-      console.error('Error removing item from AsyncStorage:', error);
     }
   },
 };

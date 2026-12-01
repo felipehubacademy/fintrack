@@ -57,7 +57,6 @@ const SelectField = ({ label, value, placeholder, onPress, disabled }) => (
         disabled
           ? undefined
           : () => {
-              console.log('SelectField pressed:', label);
               onPress?.();
             }
       }
@@ -208,7 +207,6 @@ export default function BankIncomeModal({
 
   const fetchAvailableAccounts = async () => {
     if (!organization?.id) {
-      console.warn('BankIncomeModal: organization.id não disponível');
       setAvailableAccounts([]);
       return;
     }
@@ -223,14 +221,11 @@ export default function BankIncomeModal({
         .order('name');
 
       if (error) {
-        console.error('Erro ao buscar contas bancárias:', error);
         throw error;
       }
       
-      console.log('BankIncomeModal: Contas carregadas:', data?.length || 0);
       setAvailableAccounts(data || []);
     } catch (error) {
-      console.error('Erro ao buscar contas:', error);
       setAvailableAccounts([]);
       showToast(t('finances.form.accountsLoadError'), 'error');
     } finally {
@@ -309,7 +304,6 @@ export default function BankIncomeModal({
       onSuccess?.();
       onClose();
     } catch (error) {
-      console.error('Erro ao registrar entrada:', error);
       showToast(t('finances.income.error'), 'error');
     } finally {
       setSaving(false);
@@ -323,12 +317,6 @@ export default function BankIncomeModal({
   // Debug logs
   useEffect(() => {
     if (visible) {
-      console.log('BankIncomeModal aberto:', {
-        incomeCategoriesCount: incomeCategories?.length || 0,
-        availableAccountsCount: availableAccounts?.length || 0,
-        organizationId: organization?.id,
-        hasUser: !!currentUser,
-      });
     }
   }, [visible, incomeCategories, availableAccounts, organization, currentUser]);
 
@@ -430,7 +418,6 @@ export default function BankIncomeModal({
                   disabled={!incomeCategories || incomeCategories.length === 0}
                   onPress={() => {
                     if (incomeCategories && incomeCategories.length > 0) {
-                      console.log('Abrindo OptionSheet de categorias');
                       setActiveSheet('category');
                     }
                   }}
@@ -451,7 +438,6 @@ export default function BankIncomeModal({
                     disabled={loadingAccounts || availableAccounts.length === 0}
                     onPress={() => {
                       if (!loadingAccounts && availableAccounts.length > 0) {
-                        console.log('Abrindo OptionSheet de contas');
                         setActiveSheet('account');
                       }
                     }}
@@ -494,7 +480,6 @@ export default function BankIncomeModal({
                 }
                 selectedId={form.category_id}
                 onSelect={(option) => {
-                  console.log('Categoria selecionada:', option);
                   setForm((prev) => ({ ...prev, category_id: option.id }));
                 }}
                 onClose={() => setActiveSheet(null)}
@@ -515,7 +500,6 @@ export default function BankIncomeModal({
                 }
                 selectedId={form.bank_account_id}
                 onSelect={(option) => {
-                  console.log('Conta selecionada:', option);
                   setForm((prev) => ({ ...prev, bank_account_id: option.id }));
                 }}
                 onClose={() => setActiveSheet(null)}

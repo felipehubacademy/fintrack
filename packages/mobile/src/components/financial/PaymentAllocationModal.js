@@ -173,7 +173,6 @@ export default function PaymentAllocationModal({
         setBankAccounts(data);
       }
     } catch (error) {
-      console.error('Erro ao buscar contas bancárias:', error);
     }
   };
 
@@ -328,7 +327,6 @@ export default function PaymentAllocationModal({
       onSuccess?.();
       onClose();
     } catch (error) {
-      console.error('Erro ao registrar aporte:', error);
       showToast(t('closing.allocation.error'), 'error');
     } finally {
       setSaving(false);

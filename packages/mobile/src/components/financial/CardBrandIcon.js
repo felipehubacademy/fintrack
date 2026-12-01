@@ -53,32 +53,8 @@ export function CardBrandIcon({ cardName, size = 40, style }) {
   );
 }
 
-/**
- * Retorna o source da imagem do logo (se existir)
- * Você precisa adicionar as imagens em assets/card-brands/
- * 
- * IMPORTANTE: Descomente os requires abaixo quando adicionar as imagens!
- */
 function getBrandImageSource(brand) {
-  // TODO: Descomente quando adicionar as imagens
-  // Por enquanto, retorna null para usar fallback
   return null;
-  
-  /* 
-  // Descomente quando adicionar as imagens:
-  const imageMap = {
-    visa: require('../../assets/card-brands/visa.png'),
-    mastercard: require('../../assets/card-brands/mastercard.png'),
-    amex: require('../../assets/card-brands/amex.png'),
-    elo: require('../../assets/card-brands/elo.png'),
-    hipercard: require('../../assets/card-brands/hipercard.png'),
-    diners: require('../../assets/card-brands/diners.png'),
-    discover: require('../../assets/card-brands/discover.png'),
-    jcb: require('../../assets/card-brands/jcb.png'),
-  };
-  
-  return imageMap[brand] || null;
-  */
 }
 
 /**

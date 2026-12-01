@@ -326,7 +326,6 @@ export function MacroEditModal({
       if (onSave) onSave();
       onClose();
     } catch (error) {
-      console.error('Erro ao salvar macro:', error);
       showToast(t('finances.macro.saveError'), 'error');
     } finally {
       setSaving(false);

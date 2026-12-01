@@ -65,7 +65,6 @@ export function NotificationSettingsModal({ visible, onClose, organization, user
         setSettings({ ...settings, ...data.settings });
       }
     } catch (error) {
-      console.error('Failed to load notification settings:', error);
     } finally {
       setLoading(false);
     }
@@ -89,7 +88,6 @@ export function NotificationSettingsModal({ visible, onClose, organization, user
       showToast(t('settings.notificationsModal.saved'), 'success');
       onClose();
     } catch (error) {
-      console.error('Failed to save notification settings:', error);
       showToast(t('settings.notificationsModal.saveError'), 'error');
     } finally {
       setSaving(false);

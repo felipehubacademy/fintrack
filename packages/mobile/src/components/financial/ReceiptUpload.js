@@ -27,7 +27,6 @@ const getImagePicker = async () => {
       ImagePicker = module;
       return ImagePicker;
     } catch (error) {
-      console.error('expo-image-picker não disponível:', error);
       return null;
     }
   }
@@ -84,7 +83,6 @@ export function ReceiptUpload({ onUploadComplete, onRemove, initialImageUrl, org
         await handleImageSelected(result.assets[0].uri);
       }
     } catch (error) {
-      console.error('Erro ao selecionar imagem:', error);
       showToast(t('finances.receipt.pickError'), 'error');
     }
   };
@@ -109,7 +107,6 @@ export function ReceiptUpload({ onUploadComplete, onRemove, initialImageUrl, org
         await handleImageSelected(result.assets[0].uri);
       }
     } catch (error) {
-      console.error('Erro ao tirar foto:', error);
       showToast(t('finances.receipt.photoError'), 'error');
     }
   };
@@ -162,7 +159,6 @@ export function ReceiptUpload({ onUploadComplete, onRemove, initialImageUrl, org
 
       showToast(t('finances.receipt.uploaded'), 'success');
     } catch (error) {
-      console.error('Erro ao fazer upload:', error);
       showToast(t('finances.receipt.uploadError'), 'error');
       setImageUri(null);
     } finally {

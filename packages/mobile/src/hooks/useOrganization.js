@@ -34,7 +34,6 @@ export function useOrganization() {
         .maybeSingle();
 
       if (userError) {
-        console.error('Error loading user:', userError);
         throw userError;
       }
 
@@ -57,7 +56,6 @@ export function useOrganization() {
         .single();
 
       if (orgError) {
-        console.error('Error loading organization:', orgError);
         throw orgError;
       }
 
@@ -72,7 +70,6 @@ export function useOrganization() {
         .order('name');
       
       if (centersError) {
-        console.error('Error loading cost centers:', centersError);
         throw centersError;
       }
       setCostCenters(centers || []);
@@ -85,13 +82,11 @@ export function useOrganization() {
         .order('name');
       
       if (categoriesError) {
-        console.error('Error loading budget categories:', categoriesError);
       } else {
         setBudgetCategories(categories || []);
       }
 
     } catch (err) {
-      console.error('Error loading organization:', err);
       setError(err);
     } finally {
       setLoading(false);

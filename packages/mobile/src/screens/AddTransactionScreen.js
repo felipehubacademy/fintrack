@@ -132,7 +132,6 @@ export default function AddTransactionScreen() {
 
       navigation.goBack();
     } catch (err) {
-      console.error('Error saving transaction:', err);
       showToast(t('transactions.add.error'), 'error');
     } finally {
       setSaving(false);
