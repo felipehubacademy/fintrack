@@ -33,6 +33,7 @@ export function isAppleAvailable() {
 }
 
 export function isGoogleAvailable() {
+  if (Platform.OS === 'android') return false;
   return GoogleSignin !== null;
 }
 

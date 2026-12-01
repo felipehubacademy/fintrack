@@ -87,7 +87,6 @@ export default {
       'expo-dev-client',
       '@sentry/react-native',
       'expo-apple-authentication',
-      '@react-native-google-signin/google-signin',
       [
         'expo-image-picker',
         {
@@ -129,7 +128,6 @@ export default {
     },
     android: {
       package: 'com.meuazulao.app',
-      googleServicesFile: './google-services.json',
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: BRAND_COLOR,
