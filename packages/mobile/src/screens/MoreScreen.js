@@ -50,7 +50,7 @@ const ICONS = {
 };
 
 export default function MoreScreen({ navigation }) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { t, language } = useI18n();
   const insets = useSafeAreaInsets();
   const { organization, user, refetch } = useOrganization();
@@ -87,22 +87,16 @@ export default function MoreScreen({ navigation }) {
   const sections = buildMoreSections(t, isFeatureEnabled);
   const version = Constants.expoConfig?.version || '1.0.0';
 
-  const bg = isDark ? '#0B0F17' : '#F5F7FB';
-  const cardBg = isDark ? '#141A24' : '#FFFFFF';
-  const borderColor = isDark ? '#232B38' : '#E5E8EF';
-  const textPrimary = isDark ? '#F4F6FA' : '#0B1220';
-  const textSecondary = isDark ? '#9AA3B2' : '#5B6475';
-
   return (
-    <View style={[styles.container, { backgroundColor: bg }]}>
+    <View style={[styles.container, { backgroundColor: colors.background.primary }]}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: textPrimary }]}>{t('navigation.more.title')}</Text>
+          <Text style={[styles.title, { color: colors.text.primary }]}>{t('navigation.more.title')}</Text>
           {firstName ? (
-            <Text style={[styles.subtitle, { color: textSecondary }]}>
+            <Text style={[styles.subtitle, { color: colors.text.secondary }]}>
               {t('navigation.more.greeting', { name: firstName })}
             </Text>
           ) : null}
@@ -110,10 +104,10 @@ export default function MoreScreen({ navigation }) {
 
         {sections.map((section) => (
           <View key={section.key} style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: textSecondary }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text.secondary }]}>
               {section.title.toUpperCase()}
             </Text>
-            <View style={[styles.card, { backgroundColor: cardBg }]}>
+            <View style={[styles.card, { backgroundColor: colors.background.secondary }]}>
               {section.items.map((item, ii) => {
                 const Icon = ICONS[item.icon] || FileText;
                 return (
@@ -121,7 +115,7 @@ export default function MoreScreen({ navigation }) {
                     key={item.key}
                     style={[
                       styles.row,
-                      ii < section.items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: borderColor },
+                      ii < section.items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border.light },
                     ]}
                     onPress={() => handleItem(item)}
                     activeOpacity={0.6}
@@ -131,8 +125,8 @@ export default function MoreScreen({ navigation }) {
                     <View style={[styles.iconBox, { backgroundColor: `${item.color}14` }]}>
                       <Icon size={20} color={item.color} />
                     </View>
-                    <Text style={[styles.rowLabel, { color: textPrimary }]}>{item.label}</Text>
-                    <ChevronRight size={18} color={isDark ? '#5B6475' : '#B4BBC8'} />
+                    <Text style={[styles.rowLabel, { color: colors.text.primary }]}>{item.label}</Text>
+                    <ChevronRight size={18} color={colors.text.tertiary} />
                   </TouchableOpacity>
                 );
               })}
@@ -141,19 +135,19 @@ export default function MoreScreen({ navigation }) {
         ))}
 
         <TouchableOpacity
-          style={[styles.logoutBtn, { backgroundColor: cardBg }]}
+          style={[styles.logoutBtn, { backgroundColor: colors.background.secondary }]}
           onPress={handleLogout}
           activeOpacity={0.6}
           accessibilityRole="button"
         >
-          <LogOut size={18} color={colors.error?.main || '#F04438'} />
-          <Text style={[styles.logoutText, { color: colors.error?.main || '#F04438' }]}>
+          <LogOut size={18} color={colors.error.main} />
+          <Text style={[styles.logoutText, { color: colors.error.main }]}>
             {t('navigation.more.logout')}
           </Text>
         </TouchableOpacity>
 
         <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: textSecondary }]}>
+          <Text style={[styles.footerText, { color: colors.text.secondary }]}>
             {t('navigation.more.version', { appName: t('navigation.appName'), version })}
           </Text>
         </View>
