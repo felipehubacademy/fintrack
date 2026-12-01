@@ -13,6 +13,7 @@ import {
 import { SvgXml } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronDown, X, MessageCircle } from 'lucide-react-native';
+import { isAppleAvailable, isGoogleAvailable, signInWithApple, signInWithGoogle } from '../services/socialAuth';
 import { detectDeviceLocale } from '@fintrack/shared/i18n';
 import { zulChatLink } from '@fintrack/shared/config';
 import { supabase } from '../services/supabase';
@@ -36,6 +37,10 @@ import {
 
 const RESEND_SECONDS = 30;
 const WHATSAPP_GREEN = '#25D366';
+
+const appleSvg = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>';
+
+const googleSvg = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11.96 11.96 0 0 0 1 12c0 1.94.46 3.77 1.18 5.07l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>';
 
 const logoSvg = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0.00 0.00 512.00 512.00">
@@ -258,6 +263,25 @@ export default function LoginScreen() {
     if (clean.length === 6 && !loading) verifyCode(clean);
   };
 
+  const [socialLoading, setSocialLoading] = useState(null); // 'apple' | 'google' | null
+
+  async function handleSocialLogin(provider) {
+    setSocialLoading(provider);
+    setError(null);
+    try {
+      if (provider === 'apple') await signInWithApple();
+      else await signInWithGoogle();
+    } catch (err) {
+      if (err?.message === 'unavailable' || err?.message === 'no_token') {
+        showError('generic');
+      } else if (err?.code !== '1001' && err?.message !== 'The user canceled the sign-in flow.') {
+        showError(authErrorKey(err));
+      }
+    } finally {
+      setSocialLoading(null);
+    }
+  }
+
   const openUrl = (url) => Linking.openURL(url).catch(() => showToast(t('auth.errors.generic'), 'error'));
   const startOnWhatsApp = () => Linking.openURL(zulChatLink(t('auth.noAccount.greeting')))
     .catch(() => showToast(t('auth.errors.openWhatsApp'), 'error'));
@@ -416,6 +440,44 @@ export default function LoginScreen() {
           </View>
         )}
 
+        {(isAppleAvailable() || isGoogleAvailable()) && (
+          <View style={styles.socialSection}>
+            <View style={styles.dividerRow}>
+              <View style={[styles.dividerLine, { backgroundColor: colors.border.light }]} />
+              <Caption style={{ color: colors.text.tertiary, marginHorizontal: 12 }}>{t('auth.social.or')}</Caption>
+              <View style={[styles.dividerLine, { backgroundColor: colors.border.light }]} />
+            </View>
+            {isAppleAvailable() && (
+              <TouchableOpacity
+                style={[styles.socialButton, { backgroundColor: isDark ? '#FFFFFF' : '#000000' }]}
+                onPress={() => handleSocialLogin('apple')}
+                disabled={loading || socialLoading !== null}
+                accessibilityRole="button"
+                accessibilityLabel={t('auth.social.apple')}
+              >
+                <SvgXml xml={appleSvg} width={20} height={20} />
+                <Text style={[styles.socialButtonText, { color: isDark ? '#000000' : '#FFFFFF' }]}>
+                  {socialLoading === 'apple' ? t('auth.social.loading') : t('auth.social.apple')}
+                </Text>
+              </TouchableOpacity>
+            )}
+            {isGoogleAvailable() && (
+              <TouchableOpacity
+                style={[styles.socialButton, { backgroundColor: colors.background.secondary, borderWidth: 1, borderColor: colors.border.light }]}
+                onPress={() => handleSocialLogin('google')}
+                disabled={loading || socialLoading !== null}
+                accessibilityRole="button"
+                accessibilityLabel={t('auth.social.google')}
+              >
+                <SvgXml xml={googleSvg} width={20} height={20} />
+                <Text style={[styles.socialButtonText, { color: colors.text.primary }]}>
+                  {socialLoading === 'google' ? t('auth.social.loading') : t('auth.social.google')}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+
         <View style={styles.newHere}>
           <Caption style={{ color: colors.text.secondary, textAlign: 'center' }}>{t('auth.noAccount.question')}</Caption>
           <TouchableOpacity style={styles.whatsappButton} onPress={startOnWhatsApp} accessibilityRole="link">
@@ -541,4 +603,16 @@ const styles = StyleSheet.create({
   sheet: { maxHeight: '75%', borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20, paddingBottom: 32 },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   countryRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
+  socialSection: { marginHorizontal: spacing[2], marginTop: spacing[3], gap: spacing[1.5] },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing[1] },
+  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth },
+  socialButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    height: 52,
+    borderRadius: 12,
+  },
+  socialButtonText: { fontSize: 16, fontWeight: '600' },
 });

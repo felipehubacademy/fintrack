@@ -85,6 +85,8 @@ export default {
     plugins: [
       'expo-dev-client',
       '@sentry/react-native',
+      'expo-apple-authentication',
+      '@react-native-google-signin/google-signin',
       [
         'expo-image-picker',
         {
@@ -111,10 +113,9 @@ export default {
       androidCollapsedTitle: 'Zul',
     },
     ios: {
-      // iPhone only for launch: supporting iPad would require iPad screenshots
-      // and iPad-specific review.
       supportsTablet: false,
       bundleIdentifier: 'com.meuazulao.app',
+      usesAppleSignIn: true,
       infoPlist: {
         CFBundleAllowMixedLocalizations: true,
         CFBundleLocalizations: ['en', 'pt', 'es'],
