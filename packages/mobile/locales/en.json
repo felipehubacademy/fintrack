@@ -6,5 +6,13 @@
   },
   "android": {
     "app_name": "Zul"
+  },
+  "auth": {
+    "social": {
+      "or": "or",
+      "apple": "Continue with Apple",
+      "google": "Continue with Google",
+      "loading": "Signing in…"
+    }
   }
 }
