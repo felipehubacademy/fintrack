@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "115187547576",
+    "project_id": "gtm-tq2md3bt-nmq5z",
+    "storage_bucket": "gtm-tq2md3bt-nmq5z.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:115187547576:android:9e214e2a5ca34a0b85a34d",
+        "android_client_info": {
+          "package_name": "com.meuazulao.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "115187547576-t9kvk3vh9di71jr52t14s26nc8ohthc2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXSY-o1KdemaExbyWr9TUg63gqhJcPKg4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "115187547576-t9kvk3vh9di71jr52t14s26nc8ohthc2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "115187547576-5288dfl0b1p1o70s9usvi1brknc29k28.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.meuazulao.app",
+                "app_store_id": "6833146504"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -129,6 +129,7 @@ export default {
     },
     android: {
       package: 'com.meuazulao.app',
+      googleServicesFile: './google-services.json',
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: BRAND_COLOR,
