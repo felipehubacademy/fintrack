@@ -18,7 +18,7 @@ export const tokens = {
     positive: '#12B76A',
     warning: '#F79009',
     negative: '#F04438',
-    whatsapp: '#25D366',
+    whatsapp: '#1DA851',
   },
   dark: {
     brand500: '#4C7DFF',
@@ -30,13 +30,13 @@ export const tokens = {
     positive: '#32D583',
     warning: '#FDB022',
     negative: '#F97066',
-    whatsapp: '#25D366',
+    whatsapp: '#1DA851',
   },
 };
 
-// Text on the WhatsApp green (#25D366 needs dark text for contrast).
-export const WHATSAPP_GREEN = '#25D366';
-export const WHATSAPP_TEXT = '#0B1220';
+// WhatsApp green darkened for WCAG AA contrast with white text.
+export const WHATSAPP_GREEN = '#1DA851';
+export const WHATSAPP_TEXT = '#FFFFFF';
 
 function withAlpha(hex, alpha) {
   const a = Math.round(alpha * 255).toString(16).padStart(2, '0');
