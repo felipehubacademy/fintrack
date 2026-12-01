@@ -2,19 +2,10 @@ import { Platform } from 'react-native';
 import { supabase } from './supabase';
 
 let AppleAuthentication;
-let GoogleSignin;
-
 try {
   AppleAuthentication = require('expo-apple-authentication');
 } catch (_) {
   AppleAuthentication = null;
-}
-
-try {
-  const mod = require('@react-native-google-signin/google-signin');
-  GoogleSignin = mod.GoogleSignin || mod.default?.GoogleSignin;
-} catch (_) {
-  GoogleSignin = null;
 }
 
 let Crypto;
@@ -22,6 +13,16 @@ try {
   Crypto = require('expo-crypto');
 } catch (_) {
   Crypto = null;
+}
+
+let AuthSession;
+let WebBrowser;
+try {
+  AuthSession = require('expo-auth-session');
+  WebBrowser = require('expo-web-browser');
+} catch (_) {
+  AuthSession = null;
+  WebBrowser = null;
 }
 
 export function isAppleAvailable() {
@@ -33,8 +34,7 @@ export function isAppleAvailable() {
 }
 
 export function isGoogleAvailable() {
-  if (Platform.OS === 'android') return false;
-  return GoogleSignin !== null;
+  return AuthSession !== null && WebBrowser !== null;
 }
 
 export class NoAccountError extends Error {
@@ -94,27 +94,42 @@ export async function signInWithApple() {
   return data;
 }
 
-let googleConfigured = false;
-
-function ensureGoogleConfigured() {
-  if (googleConfigured || !GoogleSignin) return;
-  GoogleSignin.configure({
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || '',
-    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '',
-    scopes: ['email', 'profile'],
-  });
-  googleConfigured = true;
-}
-
 export async function signInWithGoogle() {
-  if (!GoogleSignin || !supabase) throw new Error('unavailable');
+  if (!AuthSession || !WebBrowser || !supabase) throw new Error('unavailable');
 
-  ensureGoogleConfigured();
+  const redirectUri = AuthSession.makeRedirectUri({ scheme: 'meuazulao' });
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '';
 
-  await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-  const response = await GoogleSignin.signIn();
-  const idToken = response?.data?.idToken || response?.idToken;
+  if (!webClientId) throw new Error('unavailable');
 
+  WebBrowser.maybeCompleteAuthSession();
+
+  const discovery = {
+    authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenEndpoint: 'https://oauth2.googleapis.com/token',
+  };
+
+  const request = new AuthSession.AuthRequest({
+    clientId: webClientId,
+    redirectUri,
+    scopes: ['openid', 'email', 'profile'],
+    responseType: AuthSession.ResponseType.IdToken,
+    usePKCE: false,
+    extraParams: { nonce: `${Date.now()}-${Math.random()}` },
+  });
+
+  const result = await request.promptAsync(discovery);
+
+  if (result.type !== 'success') {
+    if (result.type === 'cancel' || result.type === 'dismiss') {
+      const err = new Error('The user canceled the sign-in flow.');
+      err.code = '1001';
+      throw err;
+    }
+    throw new Error('no_token');
+  }
+
+  const idToken = result.params?.id_token;
   if (!idToken) throw new Error('no_token');
 
   const { data, error } = await supabase.auth.signInWithIdToken({

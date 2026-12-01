@@ -23,7 +23,6 @@
   "dependencies": {
     "@fintrack/shared": "file:../shared",
     "@react-native-async-storage/async-storage": "^2.1.0",
-    "@react-native-google-signin/google-signin": "^17.0.0",
     "@react-navigation/bottom-tabs": "^6.6.1",
     "@react-navigation/native": "^6.1.9",
     "@react-navigation/native-stack": "^6.9.17",
@@ -31,6 +30,7 @@
     "@supabase/supabase-js": "^2.76.1",
     "expo": "~54.0.25",
     "expo-apple-authentication": "~8.0.8",
+    "expo-auth-session": "~7.0.11",
     "expo-constants": "~18.0.10",
     "expo-crypto": "~15.0.9",
     "expo-device": "~8.0.9",
@@ -39,6 +39,7 @@
     "expo-linear-gradient": "^15.0.7",
     "expo-notifications": "~0.32.13",
     "expo-status-bar": "~3.0.8",
+    "expo-web-browser": "~15.0.11",
     "lucide-react-native": "^0.554.0",
     "phosphor-react-native": "^3.0.6",
     "react": "19.1.0",
