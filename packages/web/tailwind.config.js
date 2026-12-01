@@ -70,7 +70,7 @@ module.exports = {
         positive: token('positive'),
         warning: token('warning'),
         negative: token('negative'),
-        whatsapp: '#25D366',
+        whatsapp: '#1DA851',
       },
       borderRadius: {
         card: '12px',

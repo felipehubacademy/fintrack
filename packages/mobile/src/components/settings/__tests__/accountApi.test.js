@@ -9,8 +9,8 @@ import { t } from '@fintrack/shared/i18n';
 
 describe('getWebBaseUrl', () => {
   it('defaults to production and trims slashes or /api', () => {
-    expect(getWebBaseUrl('')).toBe('https://meuazulao.com.br');
-    expect(getWebBaseUrl(undefined)).toBe('https://meuazulao.com.br');
+    expect(getWebBaseUrl('')).toBe('https://fintrack-web.vercel.app');
+    expect(getWebBaseUrl(undefined)).toBe('https://fintrack-web.vercel.app');
     expect(getWebBaseUrl('https://preview.example.com/')).toBe('https://preview.example.com');
     expect(getWebBaseUrl('https://preview.example.com/api')).toBe('https://preview.example.com');
   });
@@ -18,8 +18,8 @@ describe('getWebBaseUrl', () => {
 
 describe('legalUrl', () => {
   it('links to the hosted pages in the user language', () => {
-    expect(legalUrl('privacy', 'pt', 'https://meuazulao.com.br')).toBe('https://meuazulao.com.br/privacy?lang=pt');
-    expect(legalUrl('terms', 'es', 'https://meuazulao.com.br')).toBe('https://meuazulao.com.br/terms?lang=es');
+    expect(legalUrl('privacy', 'pt', 'https://fintrack-web.vercel.app')).toBe('https://fintrack-web.vercel.app/privacy?lang=pt');
+    expect(legalUrl('terms', 'es', 'https://fintrack-web.vercel.app')).toBe('https://fintrack-web.vercel.app/terms?lang=es');
     expect(legalUrl('terms', 'fr', 'https://x.com')).toBe('https://x.com/terms?lang=en');
     expect(() => legalUrl('cookies', 'en')).toThrow();
   });
@@ -46,10 +46,10 @@ describe('confirmationMatches', () => {
 describe('requestAccountDeletion', () => {
   it('POSTs to /api/account/delete with the bearer token', async () => {
     const fetchImpl = jest.fn(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) }));
-    await requestAccountDeletion({ accessToken: 'tok', fetchImpl, baseUrl: 'https://meuazulao.com.br' });
+    await requestAccountDeletion({ accessToken: 'tok', fetchImpl, baseUrl: 'https://fintrack-web.vercel.app' });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     const [url, init] = fetchImpl.mock.calls[0];
-    expect(url).toBe('https://meuazulao.com.br/api/account/delete');
+    expect(url).toBe('https://fintrack-web.vercel.app/api/account/delete');
     expect(init.method).toBe('POST');
     expect(init.headers.Authorization).toBe('Bearer tok');
     expect(init.body).toBe('{}');

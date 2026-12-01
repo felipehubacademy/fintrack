@@ -7,9 +7,9 @@ export const APP_CONFIG = {
   ALTERNATIVE_DOMAINS: ['meuazulao.com', 'www.meuazulao.com'],
   
   // URLs base
-  BASE_URL: 'https://meuazulao.com.br',
-  APP_URL: 'https://meuazulao.com.br',
-  API_URL: 'https://meuazulao.com.br/api',
+  BASE_URL: 'https://www.meuazulao.com.br',
+  APP_URL: 'https://www.meuazulao.com.br',
+  API_URL: 'https://www.meuazulao.com.br/api',
   
   // Configurações de SEO
   SITE_NAME: 'MeuAzulão',

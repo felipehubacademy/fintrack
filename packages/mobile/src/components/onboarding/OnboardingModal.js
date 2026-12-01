@@ -10,7 +10,7 @@ import { Text } from '../ui/Text';
 import { LanguageChips, CurrencyPickerModal, currencyLabel } from '../settings/LocalePickers';
 import { ONBOARDING_STEPS } from './onboardingState';
 
-const WHATSAPP_GREEN = '#25D366';
+const WHATSAPP_GREEN = '#1DA851';
 
 /**
  * First-run hello for people who already have an account (created on

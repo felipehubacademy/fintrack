@@ -7,7 +7,7 @@ import { spacing } from '../../theme';
 import { Text, Callout } from '../ui/Text';
 import { useBilling } from '../../hooks/useBilling';
 
-const WHATSAPP_GREEN = '#25D366';
+const WHATSAPP_GREEN = '#1DA851';
 
 /**
  * Empty state that teaches what to text Zul, with a button that opens

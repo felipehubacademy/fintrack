@@ -20,7 +20,8 @@ import { paywallPrices } from '../../services/billing';
 import { legalUrl } from '../settings/accountApi';
 
 // Apple requires working links to the terms (EULA) and privacy policy.
-export const LEGAL_BASE_URL = 'https://www.meuazulao.com.br';
+// Uses the same env-driven base URL as account deletion (accountApi.js).
+export const LEGAL_BASE_URL = undefined;
 const BENEFITS = ['perDay', 'whatsapp', 'shared'];
 
 /**
