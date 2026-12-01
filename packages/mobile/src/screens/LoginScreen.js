@@ -309,7 +309,7 @@ export default function LoginScreen() {
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
         >
-          <SvgXml xml={logoSvg} width={88} height={88} style={styles.logo} accessibilityLabel={t('auth.logoLabel')} />
+          <SvgXml xml={logoSvg.replace('#1A6AFF', '#FFFFFF')} width={88} height={88} style={styles.logo} accessibilityLabel={t('auth.logoLabel')} />
           <Title1 style={[styles.title, { color: '#FFFFFF' }]}>{t('navigation.appName')}</Title1>
           <Body style={[styles.subtitle, { color: 'rgba(255,255,255,0.85)' }]}>{t('auth.tagline')}</Body>
         </LinearGradient>
