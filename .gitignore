@@ -67,3 +67,4 @@ SUPABASE_SETUP.md
 
 # Claude worktrees
 .claude/worktrees/
+supabase/

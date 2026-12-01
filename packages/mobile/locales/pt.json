@@ -12,7 +12,8 @@
       "or": "ou",
       "apple": "Continuar com Apple",
       "google": "Continuar com Google",
-      "loading": "Entrando…"
+      "loading": "Entrando…",
+      "noAccount": "Comece pelo WhatsApp primeiro, depois entre aqui com sua conta Apple ou Google."
     }
   }
 }

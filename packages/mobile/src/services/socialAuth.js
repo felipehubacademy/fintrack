@@ -36,25 +36,48 @@ export function isGoogleAvailable() {
   return GoogleSignin !== null;
 }
 
+export class NoAccountError extends Error {
+  constructor() {
+    super('no_account');
+    this.name = 'NoAccountError';
+  }
+}
+
+async function ensureUserHasOrganization(session) {
+  if (!session?.user?.id || !supabase) return;
+  const { data } = await supabase
+    .from('organization_members')
+    .select('organization_id')
+    .eq('user_id', session.user.id)
+    .limit(1);
+  if (!data || data.length === 0) {
+    await supabase.auth.signOut();
+    throw new NoAccountError();
+  }
+}
+
 export async function signInWithApple() {
   if (!AppleAuthentication || !supabase) throw new Error('unavailable');
 
   const available = await AppleAuthentication.isAvailableAsync();
   if (!available) throw new Error('unavailable');
 
-  const rawNonce = Crypto
-    ? await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        `${Date.now()}-${Math.random()}`,
-      )
-    : undefined;
+  let rawNonce;
+  let hashedNonce;
+  if (Crypto) {
+    rawNonce = `${Date.now()}-${Math.random()}`;
+    hashedNonce = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      rawNonce,
+    );
+  }
 
   const credential = await AppleAuthentication.signInAsync({
     requestedScopes: [
       AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
       AppleAuthentication.AppleAuthenticationScope.EMAIL,
     ],
-    ...(rawNonce ? { nonce: rawNonce } : {}),
+    ...(hashedNonce ? { nonce: hashedNonce } : {}),
   });
 
   if (!credential.identityToken) throw new Error('no_token');
@@ -66,6 +89,7 @@ export async function signInWithApple() {
   });
 
   if (error) throw error;
+  await ensureUserHasOrganization(data?.session);
   return data;
 }
 
@@ -98,5 +122,6 @@ export async function signInWithGoogle() {
   });
 
   if (error) throw error;
+  await ensureUserHasOrganization(data?.session);
   return data;
 }

@@ -77,7 +77,7 @@ export default function AddTransactionScreen() {
     const table = type === 'expense' ? 'budget_categories' : 'income_categories';
     const query = type === 'expense'
       ? supabase.from(table).select('id, name, color').or(`organization_id.eq.${organization.id},organization_id.is.null`)
-      : supabase.from(table).select('id, name, color');
+      : supabase.from(table).select('id, name, color').or(`organization_id.eq.${organization.id},organization_id.is.null`);
     const { data } = await query;
     setDbCategories(data || []);
   };
