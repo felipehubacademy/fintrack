@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { TouchableOpacity, ActivityIndicator, StyleSheet, View } from 'react-native';
-import { colors, spacing, radius, shadows } from '../../theme';
+import { spacing, radius, shadows } from '../../theme';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Text } from './Text';
 import { HapticFeedback } from '../../utils/haptics';
@@ -39,16 +39,24 @@ export function Button({
   const { colors } = useTheme();
   const isDisabled = disabled || loading;
 
+  const variantStyles = useMemo(() => ({
+    primary: { backgroundColor: colors.brand.primary, ...shadows.sm },
+    secondary: { backgroundColor: colors.neutral[100] },
+    outline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.brand.primary },
+    ghost: { backgroundColor: 'transparent' },
+    danger: { backgroundColor: colors.error.main, ...shadows.sm },
+  }), [colors]);
+
   const buttonStyles = [
     styles.base,
     styles[`size_${size}`],
-    styles[`variant_${variant}`],
+    variantStyles[variant],
     isDisabled && styles.disabled,
     fullWidth && styles.fullWidth,
     style,
   ];
 
-  const textColor = getTextColor(variant, isDisabled);
+  const textColor = getTextColor(variant, isDisabled, colors);
   const indicatorColor = variant === 'ghost' || variant === 'outline' ? colors.brand.primary : colors.neutral[0];
 
   const handlePress = () => {
@@ -99,7 +107,7 @@ export function Button({
   );
 }
 
-function getTextColor(variant, disabled) {
+function getTextColor(variant, disabled, colors) {
   if (variant === 'primary' || variant === 'danger') return colors.text.inverse;
   if (disabled) return colors.text.tertiary;
 
@@ -134,27 +142,6 @@ const styles = StyleSheet.create({
   size_lg: {
     height: 56,
     paddingHorizontal: spacing[4],
-  },
-  
-  // Variants
-  variant_primary: {
-    backgroundColor: colors.brand.primary,
-    ...shadows.sm,
-  },
-  variant_secondary: {
-    backgroundColor: colors.neutral[100],
-  },
-  variant_outline: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
-    borderColor: colors.brand.primary,
-  },
-  variant_ghost: {
-    backgroundColor: 'transparent',
-  },
-  variant_danger: {
-    backgroundColor: colors.error.main,
-    ...shadows.sm,
   },
   
   disabled: {

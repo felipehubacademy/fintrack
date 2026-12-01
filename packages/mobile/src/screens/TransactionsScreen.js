@@ -28,7 +28,7 @@ import {
 import { supabase } from '../services/supabase';
 import { useOrganization } from '../hooks/useOrganization';
 import { useMonthlyFinancials } from '../hooks/useMonthlyFinancials';
-import { colors, spacing, radius, shadows } from '../theme';
+import { spacing, radius, shadows } from '../theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { Text, Title2, Callout, Caption } from '../components/ui/Text';
 import EmptyState from '../components/ui/EmptyState';
@@ -543,9 +543,9 @@ function TransactionDetailModal({ visible, transaction, onClose, onEdit, onDelet
   const responsible = transaction.cost_center_id ? costCenters.find(cc => cc.id === transaction.cost_center_id) : null;
 
   const Row = ({ label, value }) => (
-    <View style={styles.detailRow}>
+    <View style={[styles.detailRow, { borderBottomColor: themeColors.border.light }]}>
       <Text style={[styles.detailLabel, { color: themeColors.text.tertiary }]}>{label}</Text>
-      <Text style={styles.detailValue}>{value || '—'}</Text>
+      <Text style={[styles.detailValue, { color: themeColors.text.primary }]}>{value || '—'}</Text>
     </View>
   );
 
@@ -554,8 +554,8 @@ function TransactionDetailModal({ visible, transaction, onClose, onEdit, onDelet
       <View style={styles.detailOverlay}>
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
         <View style={[styles.detailSheet, { backgroundColor: themeColors.background.primary }]}>
-          <View style={styles.detailHandle} />
-          <View style={styles.detailHeader}>
+          <View style={[styles.detailHandle, { backgroundColor: themeColors.border.light }]} />
+          <View style={[styles.detailHeader, { borderBottomColor: themeColors.border.light }]}>
             <View>
               <Text style={[{ fontSize: 13, color: themeColors.text.secondary }]}>{isExpense ? t('transactions.type.expense') : t('transactions.type.income')}</Text>
               <Text style={[{ fontSize: 28, fontWeight: '800', letterSpacing: -1 }, typography.tabularNums]}>{isExpense ? '-' : '+'}{formatMoney(amount)}</Text>
@@ -627,9 +627,9 @@ const styles = StyleSheet.create({
 
   detailOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   detailSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '85%', paddingBottom: Platform.OS === 'ios' ? 34 : 16 },
-  detailHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#C7C7CC', alignSelf: 'center', marginTop: 10, marginBottom: 8 },
-  detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E5E5EA' },
-  detailRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E5E5EA' },
+  detailHandle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 10, marginBottom: 8 },
+  detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  detailRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   detailLabel: { fontSize: 13 },
   detailValue: { fontSize: 14, fontWeight: '600', textAlign: 'right', marginLeft: 16, flexShrink: 1 },
   detailFooter: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 16 },
