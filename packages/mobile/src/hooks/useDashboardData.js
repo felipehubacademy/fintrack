@@ -102,6 +102,13 @@ export function useDashboardData(navigation) {
       const currentMonth = getCurrentMonth();
       if (selectedMonth !== currentMonth) return;
 
+      // Don't prompt new users — wait until they have some history.
+      const { count } = await supabase
+        .from('expenses')
+        .select('id', { count: 'exact', head: true })
+        .eq('organization_id', organization.id);
+      if (!count || count < 5) return;
+
       const { data: budgets, error } = await supabase
         .from('budgets')
         .select('id')
