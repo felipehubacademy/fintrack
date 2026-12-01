@@ -19,6 +19,7 @@ import {
 } from './actions/account.js';
 import { paywallReply, planReply, cancelReply, addTrialNotice } from './actions/billing.js';
 import { isBlocked } from './billing.js';
+import { isRateLimited } from './rateLimit.js';
 
 const IGNORED_TYPES = new Set(['reaction', 'system', 'unsupported', 'ephemeral', 'request_welcome']);
 const OPEN_TO_STRANGERS = new Set(['language', 'currency', 'join', 'plan', 'cancel', 'delete_account', 'help', 'off_topic']);
@@ -161,6 +162,12 @@ export function createZul(deps = {}) {
     const db = getDb();
     if (!phone || !message.id) return 'invalid';
     if (!(await db.claimMessage(message.id, phone))) return 'duplicate';
+    if (isRateLimited(phone)) {
+      const wa = getWa();
+      await wa.sendText(message.from, 'Calma! Estou processando suas mensagens. 😊');
+      await db.finishMessage(message.id, 'rate_limited');
+      return 'rate_limited';
+    }
     if (IGNORED_TYPES.has(message.type)) {
       await db.finishMessage(message.id, 'ignored');
       return 'ignored';

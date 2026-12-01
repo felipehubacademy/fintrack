@@ -43,10 +43,7 @@ class NotificationService {
    * Solicita permissão para notificações e registra o token
    */
   async registerForPushNotifications(userId) {
-    console.log('🔔 Iniciando registro de notificações...');
-    
     if (!Device.isDevice) {
-      console.log('⚠️ Push notifications não funcionam no simulator');
       return null;
     }
 
@@ -59,7 +56,6 @@ class NotificationService {
     }
 
     if (finalStatus !== 'granted') {
-      console.log('❌ Permissão de notificação negada');
       return null;
     }
 
@@ -79,10 +75,8 @@ class NotificationService {
     // Configurar listeners
     this.setupListeners();
 
-    console.log('✅ Token de push registrado:', token);
     return token;
     } catch (error) {
-      console.error('❌ Erro ao obter token de push:', error);
     return null;
     }
   }
@@ -104,9 +98,7 @@ class NotificationService {
         });
 
       if (error) throw error;
-      console.log('✅ Token salvo no backend');
     } catch (error) {
-      console.error('❌ Erro ao salvar token:', error);
     }
   }
 
@@ -116,13 +108,11 @@ class NotificationService {
   setupListeners() {
     // Listener para notificações recebidas quando o app está aberto
     this.notificationListener = Notifications.addNotificationReceivedListener(notification => {
-      console.log('🔔 Notificação recebida:', notification);
       // Você pode atualizar o estado do app aqui
     });
 
     // Listener para quando o usuário interage com a notificação
     this.responseListener = Notifications.addNotificationResponseReceivedListener(response => {
-      console.log('👆 Notificação tocada:', response);
       // Navegar para a tela relevante
       const data = response.notification.request.content.data;
       this.handleNotificationTap(data);
@@ -133,14 +123,7 @@ class NotificationService {
    * Lida com o tap em uma notificação
    */
   handleNotificationTap(data) {
-    console.log('📱 Tratando tap na notificação:', data);
-    // TODO: Implementar navegação baseada no tipo de notificação
-    // Exemplo:
-    // if (data.type === 'bill_due') {
-    //   navigation.navigate('Bills');
-    // } else if (data.type === 'budget_alert') {
-    //   navigation.navigate('Budgets');
-    // }
+    if (!data?.type) return;
   }
 
   /**
@@ -158,10 +141,8 @@ class NotificationService {
       trigger,
     });
 
-    console.log('✅ Notificação agendada:', id);
     return id;
     } catch (error) {
-      console.error('❌ Erro ao agendar notificação:', error);
     return null;
     }
   }
@@ -172,9 +153,7 @@ class NotificationService {
   async cancelScheduledNotification(notificationId) {
     try {
     await Notifications.cancelScheduledNotificationAsync(notificationId);
-    console.log('✅ Notificação cancelada:', notificationId);
     } catch (error) {
-      console.error('❌ Erro ao cancelar notificação:', error);
     }
   }
 
@@ -184,9 +163,7 @@ class NotificationService {
   async cancelAllScheduledNotifications() {
     try {
     await Notifications.cancelAllScheduledNotificationsAsync();
-    console.log('✅ Todas as notificações canceladas');
     } catch (error) {
-      console.error('❌ Erro ao cancelar todas as notificações:', error);
     }
   }
 

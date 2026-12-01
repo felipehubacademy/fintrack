@@ -187,7 +187,6 @@ export function WhatsAppVerificationModal({ visible, onClose, user, onVerified }
       setCountdown(60);
       showToast(t('settings.whatsappVerify.codeSent'), 'success');
     } catch (err) {
-      console.error('Failed to send verification code:', err);
       setError(err.message || t('settings.whatsappVerify.errors.sendFailed'));
     } finally {
       setLoading(false);

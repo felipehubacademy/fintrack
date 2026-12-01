@@ -593,7 +593,6 @@ export function BudgetWizard({
       handleNext();
       showToast(t('finances.wizard.copy.loaded'), 'success');
     } catch (error) {
-      console.error('Erro ao copiar planejamento anterior:', error);
       showToast(t('finances.wizard.copy.error'), 'error');
     } finally {
       setLoadingPreviousPlan(false);
@@ -666,7 +665,6 @@ export function BudgetWizard({
       // Criar confetes quando entrar no step de sucesso
       setTimeout(() => createConfetti(), 100);
     } catch (error) {
-      console.error('Erro ao salvar planejamento:', error);
       showToast(t('finances.wizard.saveError'), 'error');
     } finally {
       setSaving(false);

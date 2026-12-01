@@ -133,7 +133,6 @@ export function InvestmentModal({ visible, onClose, onSave, investment = null, g
       await onSave(payload);
       onClose();
     } catch (error) {
-      console.error('Erro ao salvar investimento:', error);
       showToast(t('investments.saveError'), 'error');
     } finally {
       setIsSubmitting(false);

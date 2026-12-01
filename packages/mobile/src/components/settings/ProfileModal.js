@@ -42,7 +42,6 @@ const getImagePicker = async () => {
       ImagePicker = module;
       return ImagePicker;
     } catch (error) {
-      console.error('expo-image-picker não disponível:', error);
       return null;
     }
   }
@@ -107,7 +106,6 @@ export function ProfileModal({ visible, onClose, user, organization, onRefresh }
         });
       }
     } catch (error) {
-      console.warn('⚠️ Erro ao verificar/criar bucket:', error);
     }
   };
 
@@ -152,7 +150,6 @@ export function ProfileModal({ visible, onClose, user, organization, onRefresh }
 
       await handleUploadAvatar(asset.uri);
     } catch (error) {
-      console.error('Erro ao selecionar imagem:', error);
       showToast(t('finances.settings.profile.pickError'), 'error');
     }
   };
@@ -217,7 +214,6 @@ export function ProfileModal({ visible, onClose, user, organization, onRefresh }
             }
           }
         } catch (removeError) {
-          console.warn('⚠️ Não foi possível remover avatar antigo:', removeError);
         }
       }
 
@@ -225,7 +221,6 @@ export function ProfileModal({ visible, onClose, user, organization, onRefresh }
       if (onRefresh) onRefresh();
       if (refetch) refetch();
     } catch (error) {
-      console.error('❌ Erro ao fazer upload:', error);
       showToast(t('finances.settings.profile.uploadError', { message: error.message || t('finances.settings.profile.unknownError') }), 'error');
     } finally {
       setUploading(false);
@@ -265,7 +260,6 @@ export function ProfileModal({ visible, onClose, user, organization, onRefresh }
       if (onRefresh) onRefresh();
       if (refetch) refetch();
     } catch (error) {
-      console.error('❌ Erro ao remover avatar:', error);
       showToast(t('finances.settings.profile.removeAvatarError'), 'error');
     } finally {
       setUploading(false);
@@ -301,7 +295,6 @@ export function ProfileModal({ visible, onClose, user, organization, onRefresh }
           .eq('id', userCostCenter.id);
 
         if (costCenterError) {
-          console.error('⚠️ Erro ao atualizar cor do cost center:', costCenterError);
           // Não falhar o save se apenas a cor do cost center falhar
         }
       }
@@ -312,7 +305,6 @@ export function ProfileModal({ visible, onClose, user, organization, onRefresh }
       if (refetch) refetch();
       onClose();
     } catch (error) {
-      console.error('❌ Erro ao salvar:', error);
       showToast(t('finances.settings.profile.saveError'), 'error');
     } finally {
       setSaving(false);

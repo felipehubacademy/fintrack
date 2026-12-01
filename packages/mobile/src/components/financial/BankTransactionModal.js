@@ -160,7 +160,6 @@ export default function BankTransactionModal({
       if (error) throw error;
       setAvailableAccounts(data || []);
     } catch (error) {
-      console.error('Erro ao buscar contas:', error);
       showToast(t('finances.form.accountsLoadError'), 'error');
     } finally {
       setLoadingAccounts(false);
@@ -224,7 +223,6 @@ export default function BankTransactionModal({
       onSuccess?.();
       onClose();
     } catch (error) {
-      console.error('Erro ao realizar transferência:', error);
       showToast(t('finances.transfer.error'), 'error');
     } finally {
       setSaving(false);

@@ -88,11 +88,9 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
 
   const fetchInvoices = async () => {
     if (!card || card.type !== 'credit') {
-      console.log('[CardInvoiceModal] fetchInvoices: Card inválido ou não é crédito', { card: card?.id, type: card?.type });
       return;
     }
     
-    console.log('[CardInvoiceModal] fetchInvoices: Iniciando busca de faturas para card', card.id);
     setLoading(true);
     try {
       const today = getBrazilToday();
@@ -100,32 +98,24 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
       const month = String(today.getMonth() + 1).padStart(2, '0');
       const day = String(today.getDate()).padStart(2, '0');
       const refDate = `${year}-${month}-${day}`;
-      console.log('[CardInvoiceModal] fetchInvoices: Data de referência', refDate);
-
       // Buscar ciclo atual
       let currentCycleStart = null;
       try {
-        console.log('[CardInvoiceModal] fetchInvoices: Buscando ciclo de faturamento...');
         const { data: cycle, error: cycleError } = await supabase.rpc('get_billing_cycle', {
           card_uuid: card.id,
           reference_date: refDate
         });
         if (cycleError) {
-          console.error('[CardInvoiceModal] fetchInvoices: Erro ao buscar ciclo:', cycleError);
         } else {
-          console.log('[CardInvoiceModal] fetchInvoices: Ciclo encontrado', cycle);
         }
         if (cycle && cycle.length) {
           currentCycleStart = cycle[0].start_date;
           setCurrentCycle({ start: cycle[0].start_date, end: cycle[0].end_date });
-          console.log('[CardInvoiceModal] fetchInvoices: Ciclo atual definido', { start: cycle[0].start_date, end: cycle[0].end_date });
         }
       } catch (error) {
-        console.error('[CardInvoiceModal] fetchInvoices: Erro ao buscar ciclo atual:', error);
       }
 
       // Buscar faturas da tabela card_invoices usando a view detalhada (igual ao web)
-      console.log('[CardInvoiceModal] fetchInvoices: Buscando faturas da view v_card_invoices_detailed para card', card.id);
       const { data: invoiceRecords, error: invoicesError } = await supabase
         .from('v_card_invoices_detailed')
         .select('*')
@@ -133,20 +123,15 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         .order('cycle_start_date', { ascending: true }); // Ordem crescente (mais antiga primeiro)
 
       if (invoicesError) {
-        console.error('[CardInvoiceModal] fetchInvoices: Erro ao buscar faturas:', invoicesError);
-        console.error('[CardInvoiceModal] fetchInvoices: Detalhes do erro:', JSON.stringify(invoicesError, null, 2));
         showToast(t('finances.invoices.loadError'), 'error');
         setInvoices([]);
         return;
       }
 
-      console.log('[CardInvoiceModal] fetchInvoices: Faturas encontradas:', invoiceRecords?.length || 0);
       if (invoiceRecords && invoiceRecords.length > 0) {
-        console.log('[CardInvoiceModal] fetchInvoices: Primeira fatura:', invoiceRecords[0]);
       }
 
       if (!invoiceRecords || invoiceRecords.length === 0) {
-        console.log('[CardInvoiceModal] fetchInvoices: Nenhuma fatura encontrada. Verificando se há registros em card_invoices diretamente...');
         // Verificar se há registros em card_invoices diretamente
         const { data: directInvoices, error: directError } = await supabase
           .from('card_invoices')
@@ -155,11 +140,8 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
           .order('cycle_start_date', { ascending: true });
         
         if (directError) {
-          console.error('[CardInvoiceModal] fetchInvoices: Erro ao buscar card_invoices diretamente:', directError);
         } else {
-          console.log('[CardInvoiceModal] fetchInvoices: Registros em card_invoices:', directInvoices?.length || 0);
           if (directInvoices && directInvoices.length > 0) {
-            console.log('[CardInvoiceModal] fetchInvoices: Primeiro registro em card_invoices:', directInvoices[0]);
           }
         }
         
@@ -168,14 +150,8 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
       }
 
       // Para cada fatura, buscar suas despesas
-      console.log('[CardInvoiceModal] fetchInvoices: Buscando despesas para', invoiceRecords.length, 'faturas');
       const invoicesWithExpenses = await Promise.all(
         invoiceRecords.map(async (invoice, index) => {
-          console.log(`[CardInvoiceModal] fetchInvoices: Buscando despesas para fatura ${index + 1}/${invoiceRecords.length}`, {
-            start: invoice.cycle_start_date,
-            end: invoice.cycle_end_date
-          });
-          
           const { data: expenses, error: expensesError } = await supabase
             .from('expenses')
             .select('*')
@@ -188,9 +164,7 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
             .order('date', { ascending: true });
 
           if (expensesError) {
-            console.error(`[CardInvoiceModal] fetchInvoices: Erro ao buscar despesas da fatura ${invoice.cycle_start_date}:`, expensesError);
           } else {
-            console.log(`[CardInvoiceModal] fetchInvoices: Despesas encontradas para fatura ${invoice.cycle_start_date}:`, expenses?.length || 0);
           }
 
           const invoiceData = {
@@ -204,24 +178,13 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
             transaction_count: invoice.transaction_count || 0
           };
           
-          console.log(`[CardInvoiceModal] fetchInvoices: Dados da fatura ${invoice.cycle_start_date}:`, {
-            total: invoiceData.total,
-            paid: invoiceData.paid_amount,
-            expenses: invoiceData.expenses.length,
-            status: invoiceData.status
-          });
-          
           return invoiceData;
         })
       );
 
-      console.log('[CardInvoiceModal] fetchInvoices: Total de faturas processadas:', invoicesWithExpenses.length);
-      console.log('[CardInvoiceModal] fetchInvoices: Definindo invoices no estado...');
       setInvoices(invoicesWithExpenses);
-      console.log('[CardInvoiceModal] fetchInvoices: Invoices definidos, setando loading = false');
       setLoading(false);
     } catch (error) {
-      console.error('[CardInvoiceModal] fetchInvoices: Erro ao buscar faturas:', error);
       setLoading(false);
     }
   };
@@ -254,7 +217,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
           });
 
         if (bankError) {
-          console.error('Erro ao criar transação bancária:', bankError);
           throw bankError;
         }
 
@@ -281,7 +243,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         .maybeSingle();
 
       if (fetchError) {
-        console.error('Erro ao buscar fatura:', fetchError);
         throw fetchError;
       }
 
@@ -303,7 +264,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
           .single();
 
         if (updateError) {
-          console.error('Erro ao atualizar fatura:', updateError);
           throw updateError;
         }
         
@@ -327,7 +287,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
           .single();
 
         if (createError) {
-          console.error('Erro ao criar fatura:', createError);
           throw createError;
         }
         
@@ -345,7 +304,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         });
 
       if (paymentError) {
-        console.error('Erro ao registrar pagamento:', paymentError);
         throw paymentError;
       }
 
@@ -356,7 +314,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         });
 
       if (limitError) {
-        console.error('Erro ao calcular limite:', limitError);
       } else if (newLimit !== null) {
         await supabase
           .from('cards')
@@ -378,7 +335,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
       onClose();
       
     } catch (error) {
-      console.error('Erro ao processar pagamento:', error);
       showToast(t('finances.invoice.paymentError'), 'error');
     }
   };
@@ -395,7 +351,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         .maybeSingle();
 
       if (fetchError) {
-        console.error('Erro ao buscar fatura:', fetchError);
         throw fetchError;
       }
 
@@ -417,7 +372,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
           .single();
 
         if (createError) {
-          console.error('Erro ao criar fatura:', createError);
           throw createError;
         }
         
@@ -427,7 +381,7 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
       const remainingAmount = finalInvoiceRecord.total_amount - (finalInvoiceRecord.paid_amount || 0);
 
       if (remainingAmount <= 0) {
-        // TODO: Mostrar erro
+        showToast(t('finances.invoice.alreadyPaid'), 'info');
         return;
       }
 
@@ -465,7 +419,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         });
 
       if (expenseError) {
-        console.error('Erro ao criar despesa fantasma:', expenseError);
         throw expenseError;
       }
 
@@ -480,7 +433,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         .eq('id', finalInvoiceRecord.id);
 
       if (updateError) {
-        console.error('Erro ao atualizar status da fatura:', updateError);
         throw updateError;
       }
 
@@ -489,7 +441,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
         .rpc('calculate_card_available_limit_v2', { p_card_id: card.id });
 
       if (limitError) {
-        console.error('Erro ao calcular limite:', limitError);
       } else if (newLimit !== null) {
         await supabase
           .from('cards')
@@ -506,22 +457,13 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
       onClose();
       
     } catch (error) {
-      console.error('Erro ao transferir saldo:', error);
       showToast(t('finances.invoice.rolloverError'), 'error');
     }
   };
 
   if (!visible || !card) {
-    console.log('[CardInvoiceModal] Render: Modal não visível ou card não definido', { visible, card: card?.id });
     return null;
   }
-
-  console.log('[CardInvoiceModal] Render: Renderizando modal', { 
-    loading, 
-    invoicesCount: invoices.length,
-    cardId: card.id,
-    cardName: card.name
-  });
 
   return (
     <>
@@ -584,7 +526,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
               ) : (
                 <View style={styles.invoicesList}>
                   {invoices.map((invoice, index) => {
-                    console.log(`[CardInvoiceModal] Render: Renderizando fatura ${index + 1}/${invoices.length}`, invoice.startDate);
                     const endDateBrazil = createBrazilDate(invoice.endDate);
                     const closingDate = new Date(endDateBrazil.getFullYear(), endDateBrazil.getMonth(), endDateBrazil.getDate() + 1);
                     
@@ -613,15 +554,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
                     
                     const canShowPayButton = allPreviousInvoicesPaid && !isFuture && invoice.status !== 'paid';
                     const canShowRolloverButton = hasClosed && invoice.status === 'paid_partial';
-                    
-                    console.log(`[CardInvoiceModal] Fatura ${invoice.startDate}:`, {
-                      canShowPayButton,
-                      allPreviousInvoicesPaid,
-                      isFuture,
-                      status: invoice.status,
-                      isCurrentCycle,
-                      hasClosed
-                    });
                     
                     const statusLabel = isCurrentCycle
                       ? t('finances.card.currentStatement')
@@ -775,7 +707,6 @@ export default function CardInvoiceModal({ visible, onClose, card, onPayInvoice,
                                 style={[styles.actionButton, styles.payButton]}
                                 activeOpacity={0.7}
                                 onPress={() => {
-                                  console.log('[CardInvoiceModal] Botão Pagar clicado para fatura:', invoice.startDate);
                                   if (onPayInvoice) {
                                     onPayInvoice(invoice);
                                   } else {

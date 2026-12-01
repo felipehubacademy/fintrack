@@ -179,7 +179,6 @@ export function BudgetModal({
       await onSave(budgetData);
       onClose();
     } catch (error) {
-      console.error('Erro ao salvar orçamento:', error);
       showToast(t('finances.budget.saveError'), 'error');
     } finally {
       setSaving(false);

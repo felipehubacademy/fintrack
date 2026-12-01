@@ -50,7 +50,6 @@ export default function BankTransactionsModal({ visible, onClose, account, organ
       if (error) throw error;
       setTransactions(orderTransactionsForDisplay(data || []));
     } catch (error) {
-      console.error('Erro ao buscar transações:', error);
       setTransactions([]);
     } finally {
       setLoading(false);

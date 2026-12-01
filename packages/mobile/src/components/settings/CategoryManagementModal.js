@@ -74,7 +74,6 @@ export function CategoryManagementModal({ visible, onClose, organization }) {
 
       setCategories([...(globalsData || []), ...(orgData || [])]);
     } catch (error) {
-      console.error('Failed to load categories:', error);
       showToast(t('settings.categoryManager.loadError'), 'error');
     } finally {
       setLoading(false);
@@ -125,7 +124,6 @@ export function CategoryManagementModal({ visible, onClose, organization }) {
       await fetchCategories();
       resetForm();
     } catch (error) {
-      console.error('Failed to save category:', error);
       showToast(t('settings.categoryManager.saveError'), 'error');
     }
   };
