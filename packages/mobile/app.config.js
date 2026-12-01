@@ -69,6 +69,7 @@ export default {
     // Native build numbers (ios.buildNumber / android.versionCode) are managed
     // remotely by EAS (eas.json: appVersionSource "remote", autoIncrement).
     runtimeVersion: { policy: 'appVersion' },
+    scheme: 'meuazulao',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     icon: './assets/icon.png',
