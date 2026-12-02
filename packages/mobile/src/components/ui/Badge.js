@@ -1,9 +1,12 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { colors, spacing, radius } from '../../theme';
+import { spacing, radius } from '../../theme';
+import { useTheme } from '../../contexts/ThemeContext';
 import { Caption } from './Text';
 
 export default function Badge({ children, variant = 'default', size = 'medium', style }) {
+  const { colors } = useTheme();
+
   const getVariantStyle = () => {
     switch (variant) {
       case 'success':
