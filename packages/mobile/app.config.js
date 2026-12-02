@@ -86,7 +86,6 @@ export default {
     plugins: [
       'expo-dev-client',
       '@sentry/react-native',
-      'expo-apple-authentication',
       [
         'expo-image-picker',
         {
