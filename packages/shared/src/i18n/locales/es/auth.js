@@ -76,4 +76,11 @@ export default {
     ES: 'España',
     GB: 'Reino Unido',
   },
+  social: {
+    or: 'o',
+    apple: 'Continuar con Apple',
+    google: 'Continuar con Google',
+    loading: 'Iniciando sesión…',
+    noAccount: 'Comienza por WhatsApp primero, luego inicia sesión aquí con tu cuenta de Apple o Google.',
+  },
 };
