@@ -6,7 +6,7 @@
  *   server-side; required by Apple guideline 5.1.1(v))
  */
 
-export const DEFAULT_WEB_URL = 'https://fintrack-web.vercel.app';
+export const DEFAULT_WEB_URL = 'https://www.meuazulao.com.br';
 
 export function getWebBaseUrl(envValue = process.env.EXPO_PUBLIC_WEB_URL || process.env.EXPO_PUBLIC_API_URL) {
   const raw = (envValue || '').trim() || DEFAULT_WEB_URL;
@@ -15,7 +15,7 @@ export function getWebBaseUrl(envValue = process.env.EXPO_PUBLIC_WEB_URL || proc
 
 const LEGAL_PATHS = { privacy: '/privacy', terms: '/terms' };
 
-/** legalUrl('privacy', 'pt') -> https://fintrack-web.vercel.app/privacy?lang=pt */
+/** legalUrl('privacy', 'pt') -> https://www.meuazulao.com.br/privacy?lang=pt */
 export function legalUrl(kind, language = 'en', baseUrl = getWebBaseUrl()) {
   const path = LEGAL_PATHS[kind];
   if (!path) throw new Error(`Unknown legal page: ${kind}`);
