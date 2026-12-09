@@ -168,7 +168,7 @@ export default function LoginScreen() {
   const { t, language } = useI18n();
   const { showToast } = useToast();
 
-  const [mode, setMode] = useState('phone'); // 'phone' | 'code' | 'email'
+  const [mode, setMode] = useState('phone'); // 'phone' | 'code' | 'email' | 'emailCode'
   const [country, setCountry] = useState(() => defaultCountryFor(detectDeviceLocale()));
   const [showCountries, setShowCountries] = useState(false);
   const [phoneInput, setPhoneInput] = useState('');
@@ -180,6 +180,7 @@ export default function LoginScreen() {
   const [error, setError] = useState(null); // key under auth.errors
   const [resendIn, setResendIn] = useState(0);
   const codeRef = useRef(null);
+  const scrollRef = useRef(null);
 
   useEffect(() => {
     if (resendIn <= 0) return undefined;
@@ -259,6 +260,58 @@ export default function LoginScreen() {
     return undefined;
   }
 
+  async function sendEmailCode({ resend = false } = {}) {
+    setError(null);
+    const target = email.trim();
+    if (!target) return showError('fillEmail');
+    if (!supabase) return showError('generic');
+    setLoading(true);
+    try {
+      const { error: err } = await supabase.auth.signInWithOtp({
+        email: target,
+        options: { shouldCreateUser: false },
+      });
+      if (err) throw err;
+      setCode('');
+      setMode('emailCode');
+      setResendIn(RESEND_SECONDS);
+      if (resend) showToast(t('auth.email.codeSent'), 'success');
+    } catch (err) {
+      console.log('EMAIL_OTP_ERROR', JSON.stringify({ code: err.code, message: err.message, status: err.status }));
+      showError(authErrorKey(err));
+    } finally {
+      setLoading(false);
+    }
+    return undefined;
+  }
+
+  async function verifyEmailCode(value = code) {
+    setError(null);
+    if (!isValidOtp(value)) return showError('invalidCode');
+    if (!supabase || !email.trim()) return showError('generic');
+    setLoading(true);
+    try {
+      const { error: err } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token: value,
+        type: 'email',
+      });
+      if (err) throw err;
+    } catch (err) {
+      const key = authErrorKey(err);
+      showError(key === 'generic' ? 'wrongCode' : key);
+    } finally {
+      setLoading(false);
+    }
+    return undefined;
+  }
+
+  const onEmailCodeChange = (value) => {
+    const clean = cleanOtp(value);
+    setCode(clean);
+    if (clean.length === 6 && !loading) verifyEmailCode(clean);
+  };
+
   const onCodeChange = (value) => {
     const clean = cleanOtp(value);
     setCode(clean);
@@ -302,7 +355,7 @@ export default function LoginScreen() {
       style={[styles.container, { backgroundColor: colors.background.primary }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <LinearGradient
           colors={isDark ? [colors.brand.primaryDark, colors.background.primary] : [colors.brand.primary, colors.brand.primaryLight]}
           style={styles.hero}
@@ -339,6 +392,7 @@ export default function LoginScreen() {
                   textContentType="telephoneNumber"
                   accessibilityLabel={t('auth.phone.placeholder')}
                   onSubmitEditing={() => sendCode()}
+                  onFocus={() => setTimeout(() => scrollRef.current?.scrollTo({ y: 400, animated: true }), 300)}
                 />
               </View>
             </View>
@@ -417,6 +471,7 @@ export default function LoginScreen() {
               autoCapitalize="none"
               autoComplete="email"
               style={styles.input}
+              onFocus={() => setTimeout(() => scrollRef.current?.scrollTo({ y: 400, animated: true }), 300)}
             />
             <Input
               placeholder={t('auth.email.passwordPlaceholder')}
@@ -432,15 +487,70 @@ export default function LoginScreen() {
               title={t('auth.email.submit')}
               onPress={signInWithEmail}
               loading={loading}
-              disabled={loading}
+              disabled={loading || !email.trim() || !password}
               variant="primary"
               size="lg"
               fullWidth
               style={styles.button}
             />
+            <Button
+              title={loading ? t('auth.email.sending') : t('auth.email.sendCode')}
+              onPress={() => sendEmailCode()}
+              loading={loading}
+              disabled={loading || !email.trim()}
+              variant="outline"
+              size="lg"
+              fullWidth
+              style={{ marginTop: spacing[2] }}
+            />
             <TouchableOpacity onPress={() => { setError(null); setMode('phone'); }} style={styles.linkButton} accessibilityRole="button">
               <Caption style={{ color: colors.brand.primary, fontWeight: '600', textAlign: 'center' }}>{t('auth.email.usePhone')}</Caption>
             </TouchableOpacity>
+          </View>
+        )}
+
+        {mode === 'emailCode' && (
+          <View style={cardStyle}>
+            <Headline style={[styles.formTitle, { color: colors.text.primary }]}>{t('auth.email.codeTitle')}</Headline>
+            <Caption style={[styles.formSubtitle, { color: colors.text.secondary }]}>
+              {t('auth.email.codeSubtitle', { email: email.trim() })}
+            </Caption>
+            <TextInput
+              value={code}
+              onChangeText={onEmailCodeChange}
+              placeholder={t('auth.code.placeholder')}
+              placeholderTextColor={colors.text.tertiary}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
+              maxLength={6}
+              autoFocus
+              accessibilityLabel={t('auth.email.codeTitle')}
+              style={[styles.codeInput, { color: colors.text.primary, borderColor: colors.border.light, backgroundColor: colors.background.primary }]}
+            />
+            {errorText}
+            <Button
+              title={loading ? t('auth.code.verifying') : t('auth.code.verify')}
+              onPress={() => verifyEmailCode()}
+              loading={loading}
+              disabled={loading || code.length !== 6}
+              variant="primary"
+              size="lg"
+              fullWidth
+              style={styles.button}
+            />
+            <View style={styles.codeLinks}>
+              <TouchableOpacity onPress={() => { setError(null); setMode('email'); }} accessibilityRole="button">
+                <Caption style={{ color: colors.brand.primary, fontWeight: '600' }}>{t('auth.code.changeNumber')}</Caption>
+              </TouchableOpacity>
+              {resendIn > 0 ? (
+                <Caption style={{ color: colors.text.tertiary }}>{t('auth.code.resendIn', { seconds: resendIn })}</Caption>
+              ) : (
+                <TouchableOpacity onPress={() => sendEmailCode({ resend: true })} disabled={loading} accessibilityRole="button">
+                  <Caption style={{ color: colors.brand.primary, fontWeight: '600' }}>{t('auth.code.resend')}</Caption>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         )}
 

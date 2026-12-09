@@ -641,8 +641,8 @@ export default function FinancesScreen({ navigation }) {
                     <StatCard
                       label={t('finances.card.statements')}
                       value={formatMoney(totalInvoices)}
-                      icon={<TrendingDown size={20} color={colors.warning.main} />}
-                      variant="expense"
+                      icon={<TrendingDown size={20} color={totalInvoices > 0 ? colors.warning.main : colors.text.secondary} />}
+                      variant={totalInvoices > 0 ? 'expense' : 'default'}
                       style={{ width: STAT_CARD_WIDTH }}
                       onPress={invoiceEntries.length ? handleOpenInvoiceSheet : undefined}
                     />
@@ -794,8 +794,8 @@ export default function FinancesScreen({ navigation }) {
                   <StatCard
                     label={t('finances.accounts.negative')}
                     value={formatMoney(accountStats.negativeBalance)}
-                    icon={<TrendingDown size={20} color={colors.error.main} />}
-                    variant="expense"
+                    icon={<TrendingDown size={20} color={accountStats.negativeBalance > 0 ? colors.error.main : colors.text.secondary} />}
+                    variant={accountStats.negativeBalance > 0 ? 'expense' : 'default'}
                     style={{ width: STAT_CARD_WIDTH }}
                   />
                 </ScrollView>
@@ -1124,6 +1124,7 @@ const styles = StyleSheet.create({
 
   statsScroll: {
     gap: spacing[1.5],
+    paddingRight: spacing[2],
   },
 
   accountsStatsSection: {

@@ -409,17 +409,17 @@ export default function TransactionsScreen() {
       <View style={[styles.summaryBar, { backgroundColor: themeColors.brand.bg }]}>
         <View style={styles.summaryItem}>
           <Text style={[styles.summaryLabel, { color: themeColors.text.secondary }]}>{t('transactions.in')}</Text>
-          <Text style={[styles.summaryValue, typography.tabularNums, { color: themeColors.success.main }]}>{formatMoney(statsIncome)}</Text>
+          <Text style={[styles.summaryValue, typography.tabularNums, { color: statsIncome > 0 ? themeColors.success.main : themeColors.text.secondary }]}>{formatMoney(statsIncome)}</Text>
         </View>
         <View style={[styles.summaryDivider, { backgroundColor: themeColors.border.light }]} />
         <View style={styles.summaryItem}>
           <Text style={[styles.summaryLabel, { color: themeColors.text.secondary }]}>{t('transactions.out')}</Text>
-          <Text style={[styles.summaryValue, typography.tabularNums, { color: themeColors.text.primary }]}>{formatMoney(statsExpense)}</Text>
+          <Text style={[styles.summaryValue, typography.tabularNums, { color: statsExpense > 0 ? themeColors.error.main : themeColors.text.secondary }]}>{formatMoney(statsExpense)}</Text>
         </View>
         <View style={[styles.summaryDivider, { backgroundColor: themeColors.border.light }]} />
         <View style={styles.summaryItem}>
           <Text style={[styles.summaryLabel, { color: themeColors.text.secondary }]}>{t('transactions.balance')}</Text>
-          <Text style={[styles.summaryValue, typography.tabularNums, { color: statsIncome - statsExpense >= 0 ? themeColors.success.main : themeColors.error.main }]}>{formatMoney(statsIncome - statsExpense)}</Text>
+          <Text style={[styles.summaryValue, typography.tabularNums, { color: (statsIncome - statsExpense) > 0 ? themeColors.success.main : (statsIncome - statsExpense) < 0 ? themeColors.error.main : themeColors.text.secondary }]}>{formatMoney(statsIncome - statsExpense)}</Text>
         </View>
       </View>
 

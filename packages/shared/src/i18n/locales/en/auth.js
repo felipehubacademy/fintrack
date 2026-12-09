@@ -29,6 +29,13 @@ export default {
     submit: 'Log in',
     useEmail: 'Use email instead',
     usePhone: 'Use phone instead',
+    sendCode: 'Send code to email',
+    sending: 'Sending…',
+    codeTitle: 'Check your email',
+    codeSubtitle: 'We sent a 6-digit code to {{email}}.',
+    codeSent: 'Code sent to your email.',
+    usePassword: 'Use password',
+    useCode: 'Sign in with code',
   },
   noAccount: {
     question: 'New here?',

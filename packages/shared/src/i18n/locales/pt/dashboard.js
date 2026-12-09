@@ -15,6 +15,7 @@ export default {
     noIncomeTitle: 'Gasto no mês',
     noIncomeHint: 'Conta pro Zul quanto entrou e você vê quanto dá para gastar por dia. Mande "{{example}}".',
     incomeExample: 'recebi 3200 salário',
+    noDataHint: 'Registre sua renda e seus gastos para ver quanto dá para gastar por dia.',
   },
   monthToDate: {
     title: 'O mês até agora',

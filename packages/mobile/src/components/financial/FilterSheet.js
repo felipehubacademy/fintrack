@@ -159,7 +159,7 @@ export function FilterSheet({
     return selected?.name || null;
   }, [localFilters.costCenter, costCenters, organizationName]);
 
-  const categoryLabel = useMemo(() => {
+  const selectedCategoryLabel = useMemo(() => {
     if (!localFilters.category) return null;
     const fromFiltered = filteredCategories.find(
       (cat) => cat.id === localFilters.category
@@ -396,7 +396,7 @@ const OptionSheet = ({
 
               <SelectField
                 label={t('bills.form.category')}
-                value={categoryLabel}
+                value={selectedCategoryLabel}
                 placeholder={t('finances.form.chooseCategory')}
                 onPress={() => setActiveDropdown('category')}
               />

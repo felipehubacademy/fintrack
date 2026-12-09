@@ -29,6 +29,13 @@ export default {
     submit: 'Entrar',
     useEmail: 'Usar correo',
     usePhone: 'Usar celular',
+    sendCode: 'Enviar código al correo',
+    sending: 'Enviando…',
+    codeTitle: 'Revisa tu correo',
+    codeSubtitle: 'Enviamos un código de 6 dígitos a {{email}}.',
+    codeSent: 'Código enviado a tu correo.',
+    usePassword: 'Usar contraseña',
+    useCode: 'Entrar con código',
   },
   noAccount: {
     question: '¿Primera vez?',

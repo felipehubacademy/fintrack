@@ -117,7 +117,7 @@ export function PaywallModal({ visible, onClose }) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={[styles.container, { backgroundColor: colors.background.primary, paddingBottom: insets.bottom }]}>
-        <View style={styles.closeRow}>
+        <View style={[styles.closeRow, { paddingTop: Math.max(insets.top, 16) }]}>
           <TouchableOpacity
             onPress={onClose}
             accessibilityRole="button"
@@ -192,7 +192,7 @@ export function PaywallModal({ visible, onClose }) {
             price={t('billing.paywall.perMonth', { price: prices.monthly })}
           />
 
-          {!canBuy ? (
+          {!canBuy && !__DEV__ ? (
             <Text style={[styles.unavailable, { color: colors.text.secondary }]}>{t('billing.paywall.unavailable')}</Text>
           ) : null}
 

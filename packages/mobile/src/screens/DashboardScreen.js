@@ -13,7 +13,6 @@ import { isFeatureEnabled } from '@fintrack/shared/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { useI18n } from '../contexts/I18nContext';
 import { Text } from '../components/ui/Text';
-import { WhatsAppButton } from '../components/ui/WhatsAppButton';
 import { SpendPerDayHero } from '../components/dashboard/SpendPerDayHero';
 import { RecentTransactions } from '../components/dashboard/RecentTransactions';
 import { typography } from '../theme';
@@ -66,7 +65,7 @@ export default function DashboardScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={[styles.greeting, { color: colors.text.secondary }]} accessibilityRole="header">
+        <Text style={[styles.greeting, { color: colors.text.primary }]} accessibilityRole="header">
           {firstName ? t('dashboard.hi', { name: firstName }) : t('dashboard.hiNoName')}
         </Text>
 
@@ -76,18 +75,7 @@ export default function DashboardScreen() {
         {/* 1. The one number */}
         <SpendPerDayHero allowance={allowance} />
 
-        {/* 2. Log it on WhatsApp (main path) */}
-        <WhatsAppButton size="lg" style={styles.whatsapp} />
-        {isFeatureEnabled('manualEntry') && (
-          <TouchableOpacity
-            style={styles.manual}
-            onPress={() => requireAccess(() => navigation.navigate(ROUTES.addTransaction, { type: 'expense' }))}
-            accessibilityRole="button"
-            hitSlop={8}
-          >
-            <Text style={[styles.manualText, { color: colors.brand.primary }]}>{t('dashboard.manualAdd')}</Text>
-          </TouchableOpacity>
-        )}
+        {/* Manual entry via the golden + tab button */}
 
         {/* 3. Month to date */}
         <View style={styles.section}>
@@ -158,7 +146,7 @@ export default function DashboardScreen() {
           </TouchableOpacity>
         )}
 
-        <View style={{ height: 96 }} />
+        <View style={{ height: 48 }} />
       </ScrollView>
     </View>
   );
@@ -168,8 +156,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   content: { paddingHorizontal: 16 },
-  greeting: { fontSize: 15, fontWeight: '600', marginBottom: 12 },
-  whatsapp: { marginTop: 16 },
+  greeting: { fontSize: 20, fontWeight: '700', marginBottom: 12 },
   manual: { alignSelf: 'center', paddingVertical: 12 },
   manualText: { fontSize: 15, fontWeight: '600' },
   section: { marginTop: 24 },

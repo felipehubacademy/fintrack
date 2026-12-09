@@ -4,8 +4,6 @@ import { Text } from '../ui/Text';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useI18n } from '../../contexts/I18nContext';
 import { TransactionRow } from './TransactionRow';
-import { WhatsAppButton } from '../ui/WhatsAppButton';
-
 /** Home: the last few transactions, or what to text Zul when there are none. */
 export function RecentTransactions({ transactions = [], onSeeAll, limit = 5 }) {
   const { colors } = useTheme();
@@ -31,7 +29,6 @@ export function RecentTransactions({ transactions = [], onSeeAll, limit = 5 }) {
             <Text style={[styles.emptyText, { color: colors.text.secondary }]}>
               {t('dashboard.recent.empty', { example })}
             </Text>
-            <WhatsAppButton text={example} />
           </View>
         ) : (
           items.map((tx, i) => (

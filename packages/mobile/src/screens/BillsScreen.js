@@ -607,8 +607,8 @@ export default function BillsScreen() {
             <StatCard
               label={t('bills.filters.overdue')}
               value={overdueCount.toString()}
-              icon={<AlertCircle size={20} color={colors.error.main} />}
-              variant="expense"
+              icon={<AlertCircle size={20} color={overdueCount > 0 ? colors.error.main : colors.text.secondary} />}
+              variant={overdueCount > 0 ? 'expense' : 'default'}
               style={{ width: 140, marginRight: spacing[2] }}
             />
             <StatCard
@@ -837,6 +837,7 @@ const styles = StyleSheet.create({
   },
   statsScroll: {
     paddingHorizontal: spacing[0.5],
+    paddingRight: spacing[2],
   },
   filtersCard: {
     marginBottom: spacing[3],

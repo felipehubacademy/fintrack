@@ -138,7 +138,7 @@ export function useDashboardData(navigation) {
             },
           ],
         });
-      }, 1000);
+      }, 5000);
     } catch (error) {
       // silently ignored
     }

@@ -70,6 +70,7 @@ export async function identifyOrganization(organizationId) {
   if (!P || !organizationId) return null;
   const id = String(organizationId);
   if (!session.configured) {
+    try { if (__DEV__ && typeof P.setLogLevel === 'function') P.setLogLevel(P.LOG_LEVEL?.ERROR ?? 0); } catch (_) {}
     P.configure({ apiKey: getRevenueCatKey(), appUserID: id });
     session.configured = true;
     session.appUserId = id;

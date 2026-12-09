@@ -15,6 +15,7 @@ export default {
     noIncomeTitle: 'Spent this month',
     noIncomeHint: 'Tell Zul what came in and you will see how much you can spend per day. Text "{{example}}".',
     incomeExample: 'got 3200 salary',
+    noDataHint: 'Log your income and expenses to see how much you can spend per day.',
   },
   monthToDate: {
     title: 'This month so far',

@@ -774,8 +774,8 @@ export default function ClosingScreen() {
             <StatCard
               label={t('closing.stats.spending')}
               value={formatCurrency(totalExpense)}
-              icon={<TrendingDown size={20} color={colors.error.main} />}
-              variant="expense"
+              icon={<TrendingDown size={20} color={totalExpense > 0 ? colors.error.main : colors.text.secondary} />}
+              variant={totalExpense > 0 ? 'expense' : 'default'}
               style={{ width: STAT_CARD_WIDTH }}
               onPress={() => {
                 setSheetData({
@@ -866,7 +866,7 @@ export default function ClosingScreen() {
               const individualOut = Number(summary.cash.individual || 0) + Number(summary.credit.individual || 0);
               const sharedOut = Number(summary.cash.shared || 0) + Number(summary.credit.shared || 0);
               const balanceMember = Number(summary.totals.balance || 0);
-              const balancePositive = balanceMember >= 0;
+              const balancePositive = balanceMember > 0;
               const balanceIndividual = allocationsIndividual - individualOut;
               const balanceShared = allocationsShared - sharedOut;
 
@@ -901,14 +901,14 @@ export default function ClosingScreen() {
                       </View>
                       <View style={styles.memberRow}>
                         <Caption color="secondary">{t('closing.spendingShort')}</Caption>
-                        <Callout weight="semiBold" style={{ color: colors.error.main }}>
-                          -{formatCurrency(individualOut)}
+                        <Callout weight="semiBold" style={{ color: individualOut > 0 ? colors.error.main : colors.text.secondary }}>
+                          {individualOut > 0 ? `-${formatCurrency(individualOut)}` : formatCurrency(0)}
                         </Callout>
                       </View>
                       <View style={[styles.memberRow, styles.memberRowBorder]}>
                         <Caption weight="medium">{t('closing.balanceShort')}</Caption>
-                        <Callout weight="bold" style={{ color: balanceIndividual >= 0 ? colors.success.main : colors.error.main }}>
-                          {balanceIndividual >= 0 ? '+' : '-'}{formatCurrency(Math.abs(balanceIndividual))}
+                        <Callout weight="bold" style={{ color: balanceIndividual > 0 ? colors.success.main : balanceIndividual < 0 ? colors.error.main : colors.text.secondary }}>
+                          {balanceIndividual > 0 ? '+' : balanceIndividual < 0 ? '-' : ''}{formatCurrency(Math.abs(balanceIndividual))}
                         </Callout>
                       </View>
                     </View>
@@ -926,14 +926,14 @@ export default function ClosingScreen() {
                       </View>
                       <View style={styles.memberRow}>
                         <Caption color="secondary">{t('closing.spendingShort')}</Caption>
-                        <Callout weight="semiBold" style={{ color: colors.error.main }}>
-                          -{formatCurrency(sharedOut)}
+                        <Callout weight="semiBold" style={{ color: sharedOut > 0 ? colors.error.main : colors.text.secondary }}>
+                          {sharedOut > 0 ? `-${formatCurrency(sharedOut)}` : formatCurrency(0)}
                         </Callout>
                       </View>
                       <View style={[styles.memberRow, styles.memberRowBorder]}>
                         <Caption weight="medium">{t('closing.balanceShort')}</Caption>
-                        <Callout weight="bold" style={{ color: balanceShared >= 0 ? colors.success.main : colors.error.main }}>
-                          {balanceShared >= 0 ? '+' : '-'}{formatCurrency(Math.abs(balanceShared))}
+                        <Callout weight="bold" style={{ color: balanceShared > 0 ? colors.success.main : balanceShared < 0 ? colors.error.main : colors.text.secondary }}>
+                          {balanceShared > 0 ? '+' : balanceShared < 0 ? '-' : ''}{formatCurrency(Math.abs(balanceShared))}
                         </Callout>
                       </View>
                     </View>
@@ -941,8 +941,8 @@ export default function ClosingScreen() {
                     {/* Total */}
                     <View style={[styles.memberRow, styles.memberTotalRow]}>
                       <Caption weight="semiBold" style={{ textTransform: 'uppercase', fontSize: 10 }}>{t('closing.totalBalance')}</Caption>
-                      <Headline weight="bold" style={{ color: balancePositive ? colors.success.main : colors.error.main }}>
-                        {balancePositive ? '+' : '-'}{formatCurrency(Math.abs(balanceMember))}
+                      <Headline weight="bold" style={{ color: balanceMember > 0 ? colors.success.main : balanceMember < 0 ? colors.error.main : colors.text.secondary }}>
+                        {balanceMember > 0 ? '+' : balanceMember < 0 ? '-' : ''}{formatCurrency(Math.abs(balanceMember))}
                       </Headline>
                     </View>
                   </Card>
@@ -983,7 +983,7 @@ export default function ClosingScreen() {
                 <View style={styles.historicalContent}>
                   {historicalRows.map((row) => {
                     const isSelected = row.key === selectedMonthKey;
-                    const balancePositive = Number(row.balance || 0) >= 0;
+                    const balancePositive = Number(row.balance || 0) > 0;
                     return (
                       <View
                         key={`history-${row.key}`}
@@ -1018,8 +1018,8 @@ export default function ClosingScreen() {
                           </View>
                           <View style={styles.historicalCell}>
                             <Caption color="secondary" style={{ fontSize: 10 }}>{t('closing.balanceShort')}</Caption>
-                            <Callout weight="bold" style={{ color: balancePositive ? colors.success.main : colors.error.main }}>
-                              {balancePositive ? '+' : '-'}{formatCurrency(Math.abs(row.balance))}
+                            <Callout weight="bold" style={{ color: balancePositive ? colors.success.main : Number(row.balance || 0) < 0 ? colors.error.main : colors.text.secondary }}>
+                              {balancePositive ? '+' : Number(row.balance || 0) < 0 ? '-' : ''}{formatCurrency(Math.abs(row.balance))}
                             </Callout>
                           </View>
                         </View>
@@ -1101,6 +1101,7 @@ const styles = StyleSheet.create({
   },
   statsScroll: {
     gap: spacing[1.5],
+    paddingRight: spacing[2],
   },
   section: {
     paddingHorizontal: spacing[2],

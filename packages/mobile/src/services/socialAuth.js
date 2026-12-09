@@ -99,8 +99,10 @@ export async function signInWithGoogle() {
 
   const redirectUri = AuthSession.makeRedirectUri({ scheme: 'meuazulao' });
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '';
+  const androidClientId = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || '';
+  const useAndroidFlow = Platform.OS === 'android' && androidClientId;
 
-  if (!webClientId) throw new Error('unavailable');
+  if (!webClientId && !androidClientId) throw new Error('unavailable');
 
   WebBrowser.maybeCompleteAuthSession();
 
@@ -109,28 +111,69 @@ export async function signInWithGoogle() {
     tokenEndpoint: 'https://oauth2.googleapis.com/token',
   };
 
-  const request = new AuthSession.AuthRequest({
-    clientId: webClientId,
-    redirectUri,
-    scopes: ['openid', 'email', 'profile'],
-    responseType: AuthSession.ResponseType.IdToken,
-    usePKCE: false,
-    extraParams: { nonce: `${Date.now()}-${Math.random()}` },
-  });
+  let idToken;
 
-  const result = await request.promptAsync(discovery);
+  if (useAndroidFlow) {
+    const request = new AuthSession.AuthRequest({
+      clientId: androidClientId,
+      redirectUri,
+      scopes: ['openid', 'email', 'profile'],
+      responseType: AuthSession.ResponseType.Code,
+      usePKCE: true,
+    });
 
-  if (result.type !== 'success') {
-    if (result.type === 'cancel' || result.type === 'dismiss') {
-      const err = new Error('The user canceled the sign-in flow.');
-      err.code = '1001';
-      throw err;
+    const result = await request.promptAsync(discovery);
+
+    if (result.type !== 'success') {
+      if (result.type === 'cancel' || result.type === 'dismiss') {
+        const err = new Error('The user canceled the sign-in flow.');
+        err.code = '1001';
+        throw err;
+      }
+      throw new Error('no_token');
     }
-    throw new Error('no_token');
-  }
 
-  const idToken = result.params?.id_token;
-  if (!idToken) throw new Error('no_token');
+    const code = result.params?.code;
+    if (!code) throw new Error('no_token');
+
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: [
+        `code=${encodeURIComponent(code)}`,
+        `client_id=${encodeURIComponent(androidClientId)}`,
+        `redirect_uri=${encodeURIComponent(redirectUri)}`,
+        'grant_type=authorization_code',
+        `code_verifier=${encodeURIComponent(request.codeVerifier)}`,
+      ].join('&'),
+    });
+    const tokens = await tokenRes.json();
+    if (!tokens.id_token) throw new Error('no_token');
+    idToken = tokens.id_token;
+  } else {
+    const request = new AuthSession.AuthRequest({
+      clientId: webClientId,
+      redirectUri,
+      scopes: ['openid', 'email', 'profile'],
+      responseType: AuthSession.ResponseType.IdToken,
+      usePKCE: false,
+      extraParams: { nonce: `${Date.now()}-${Math.random()}` },
+    });
+
+    const result = await request.promptAsync(discovery);
+
+    if (result.type !== 'success') {
+      if (result.type === 'cancel' || result.type === 'dismiss') {
+        const err = new Error('The user canceled the sign-in flow.');
+        err.code = '1001';
+        throw err;
+      }
+      throw new Error('no_token');
+    }
+
+    idToken = result.params?.id_token;
+    if (!idToken) throw new Error('no_token');
+  }
 
   const { data, error } = await supabase.auth.signInWithIdToken({
     provider: 'google',
